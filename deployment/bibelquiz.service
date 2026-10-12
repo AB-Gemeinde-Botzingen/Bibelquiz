@@ -7,8 +7,8 @@ Type=simple
 # Benutzer und Pfade an die Installation anpassen.
 User=bibelquiz
 Group=bibelquiz
-WorkingDirectory=/home/bibelquiz/Bibelquiz
-ExecStart=/home/bibelquiz/Bibelquiz/start.sh
+WorkingDirectory=/opt/bibelquiz/Bibelquiz
+ExecStart=/opt/bibelquiz/Bibelquiz/start.sh
 Restart=always
 RestartSec=3
 Environment=PYTHONUNBUFFERED=1
