@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="{{ csrf }}"><title>Entdecke die Bibel! · Quizstation</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"><script defer src="{{ url_for('static', filename='js/app.js') }}"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="{{ csrf }}"><title>Entdecke die Bibel! · Quizstation</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"><script defer src="{{ url_for('static', filename='js/app.js') }}"></script><link rel="icon" type="image/png" href="{{ url_for('static', filename='images/gemeinde-logo.png') }}"></head>
 <body class="quiz-station">
 <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 <header class="topbar"><button class="brand" id="brand-home" aria-label="Zum Startbildschirm"><img class="gemeinde-logo" src="{{ url_for('static', filename='images/gemeinde-logo.png') }}" alt="Evangelische Gemeinde AB Bötzingen" width="2400" height="1600"> BIBEL<span class="brand-light">ENTDECKER</span></button><span class="station-label"><span class="status-dot"></span> Ein Moment. Eine neue Entdeckung.</span><button id="home-button" class="quiet" hidden>⌂ &nbsp; Zum Start</button></header>
