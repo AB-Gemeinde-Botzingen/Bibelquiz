@@ -1,0 +1,173 @@
+import copy
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from werkzeug.security import generate_password_hash
+from app import BASE, CATEGORIES, LEVELS, atomic_json, create_app, evaluate_answer, load_questions, save_questions, validate_questions
+
+
+class QuestionsTests(unittest.TestCase):
+    def setUp(self):
+        self.data = load_questions(BASE / 'questions.json')
+        self.temp = tempfile.TemporaryDirectory()
+        self.path = Path(self.temp.name) / 'questions.json'
+        save_questions(self.path, self.data)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_example_catalog(self):
+        self.assertGreaterEqual(len(self.data), 30)
+        self.assertEqual(len({q['id'] for q in self.data}), len(self.data))
+        self.assertEqual(set(q['category'] for q in self.data), set(CATEGORIES))
+        for level in LEVELS:
+            self.assertGreaterEqual(sum(q['difficulty'] == level for q in self.data), 5)
+
+    def test_reject_invalid_fields(self):
+        for field, value in [('correct', True), ('correct', 8), ('question', ''), ('category', 'Unbekannt'), ('options', ['A', 'A', 'B', 'C']), ('type', 'free_text')]:
+            with self.subTest(field=field):
+                data = copy.deepcopy(self.data)
+                data[0][field] = value
+                with self.assertRaises(ValueError):
+                    validate_questions(data)
+
+    def test_duplicate_ids_and_missing_level(self):
+        data = copy.deepcopy(self.data)
+        data[1]['id'] = data[0]['id']
+        with self.assertRaises(ValueError):
+            validate_questions(data)
+        with self.assertRaises(ValueError):
+            validate_questions([q for q in self.data if q['difficulty'] != 'Experte'])
+
+    def test_true_false_order(self):
+        data = copy.deepcopy(self.data)
+        next(q for q in data if q['type'] == 'true_false')['options'] = ['Falsch', 'Wahr']
+        with self.assertRaises(ValueError):
+            validate_questions(data)
+
+    def test_answer_evaluation(self):
+        for q in self.data:
+            for index in range(len(q['options'])):
+                result = evaluate_answer(q, index)
+                self.assertEqual(result['correct'], index == q['correct'])
+                self.assertEqual(result['points'], 100 if index == q['correct'] else 0)
+                self.assertEqual(result['solution'], q['options'][q['correct']])
+            for value in (-1, 99, True, '0', None):
+                with self.assertRaises(ValueError):
+                    evaluate_answer(q, value)
+
+    def test_json_roundtrip(self):
+        self.assertEqual(load_questions(self.path), self.data)
+
+    def test_invalid_save_preserves_file(self):
+        before = self.path.read_bytes()
+        with self.assertRaises(ValueError):
+            save_questions(self.path, [])
+        self.assertEqual(before, self.path.read_bytes())
+
+    def test_write_failure_preserves_file_and_cleans_temp(self):
+        before = self.path.read_bytes()
+        with patch('app.os.replace', side_effect=OSError('Disk error')):
+            with self.assertRaises(OSError):
+                save_questions(self.path, self.data)
+        self.assertEqual(before, self.path.read_bytes())
+        self.assertEqual(list(self.path.parent.iterdir()), [self.path])
+
+
+class ApplicationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.path = Path(self.temp.name) / 'questions.json'
+        self.data = load_questions(BASE / 'questions.json')
+        save_questions(self.path, self.data)
+        self.app = create_app({'TESTING': True, 'QUESTIONS_PATH': self.path, 'ADMIN_PASSWORD_HASH': generate_password_hash('test-password')})
+        self.client = self.app.test_client()
+        self.assertEqual(self.client.get('/').status_code, 200)
+        with self.client.session_transaction() as sess:
+            self.token = sess['csrf']
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def post(self, path, body):
+        return self.client.post(path, json=body, headers={'X-CSRF-Token': self.token})
+
+    def test_csrf_and_admin_protection(self):
+        self.assertEqual(self.client.post('/api/start', json={'mode': 'wheel'}).status_code, 403)
+        self.assertEqual(self.client.get('/api/admin/questions').status_code, 401)
+        self.assertEqual(self.post('/api/admin/import', self.data).status_code, 401)
+        self.assertEqual(self.post('/api/admin/login', {'password': 'wrong'}).status_code, 401)
+        self.assertEqual(self.post('/api/admin/login', {'password': 'test-password'}).status_code, 200)
+        self.assertEqual(self.client.get('/api/admin/questions').status_code, 200)
+
+    def test_quiz_five_unique_questions_and_score(self):
+        for level in LEVELS:
+            for all_correct in (True, False):
+                with self.subTest(level=level, all_correct=all_correct):
+                    started = self.post('/api/start', {'mode': 'quiz', 'difficulty': level}).get_json()
+                    gid = started['game_id']
+                    current = started
+                    ids = set()
+                    for i in range(5):
+                        q = current['question']
+                        self.assertNotIn('correct', q)
+                        self.assertEqual(q['difficulty'], level)
+                        self.assertNotIn(q['id'], ids)
+                        ids.add(q['id'])
+                        full = next(item for item in self.data if item['id'] == q['id'])
+                        index = full['correct'] if all_correct else (full['correct'] + 1) % len(full['options'])
+                        payload = {'game_id': gid, 'question_id': q['id'], 'answer': index}
+                        result = self.post('/api/answer', payload)
+                        self.assertEqual(result.status_code, 200)
+                        self.assertEqual(result.get_json()['score'], (i + 1) * 100 if all_correct else 0)
+                        self.assertEqual(self.post('/api/answer', payload).status_code, 400)
+                        current = self.post('/api/next', {'game_id': gid}).get_json()
+                    self.assertTrue(current['done'])
+                    self.assertEqual(current['score'], 500 if all_correct else 0)
+
+    def test_wheel_category_matches_question(self):
+        for _ in range(40):
+            response = self.post('/api/start', {'mode': 'wheel'})
+            self.assertEqual(response.status_code, 200)
+            data = response.get_json()
+            self.assertEqual(data['category'], data['question']['category'])
+            self.assertEqual(data['total'], 1)
+
+    def test_next_before_answer_and_stale_game(self):
+        old = self.post('/api/start', {'mode': 'wheel'}).get_json()
+        self.assertEqual(self.post('/api/next', {'game_id': old['game_id']}).status_code, 400)
+        self.post('/api/reset', {})
+        self.assertEqual(self.post('/api/answer', {'game_id': old['game_id'], 'question_id': old['question']['id'], 'answer': 0}).status_code, 400)
+
+    def test_admin_create_edit_delete_import_export(self):
+        self.post('/api/admin/login', {'password': 'test-password'})
+        q = dict(self.data[0], id='new', question='Neue Testfrage?')
+        self.assertEqual(self.post('/api/admin/questions', q).status_code, 200)
+        q['question'] = 'Geänderte Testfrage?'
+        self.assertEqual(self.post('/api/admin/questions?id=new', q).status_code, 200)
+        self.assertEqual(load_questions(self.path)[-1]['question'], q['question'])
+        deleted = self.client.delete('/api/admin/questions/new', headers={'X-CSRF-Token': self.token})
+        self.assertEqual(deleted.status_code, 200)
+        before = self.path.read_bytes()
+        self.assertEqual(self.post('/api/admin/import', []).status_code, 400)
+        self.assertEqual(before, self.path.read_bytes())
+        self.assertEqual(self.post('/api/admin/import', self.data).status_code, 200)
+        exported = self.client.get('/api/admin/export')
+        self.assertEqual(exported.get_json(), self.data)
+        self.assertIn('attachment', exported.headers['Content-Disposition'])
+
+    def test_snapshot_survives_catalog_changes(self):
+        current = self.post('/api/start', {'mode': 'wheel'}).get_json()
+        q = next(q for q in self.data if q['id'] == current['question']['id'])
+        original = q['correct']
+        q['correct'] = (original + 1) % len(q['options'])
+        save_questions(self.path, self.data)
+        result = self.post('/api/answer', {'game_id': current['game_id'], 'question_id': q['id'], 'answer': original}).get_json()
+        self.assertTrue(result['correct'])
+
+
+if __name__ == '__main__':
+    unittest.main()

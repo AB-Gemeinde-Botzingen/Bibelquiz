@@ -1,0 +1,21 @@
+[Unit]
+Description=Lokale Offline-Bibelquizstation
+After=local-fs.target
+
+[Service]
+Type=simple
+# Benutzer und Pfade an die Installation anpassen.
+User=bibelquiz
+Group=bibelquiz
+WorkingDirectory=/home/bibelquiz/Bibelquiz
+ExecStart=/home/bibelquiz/Bibelquiz/start.sh
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
