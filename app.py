@@ -292,4 +292,4 @@ if __name__ == '__main__':
         atomic_json(path, local)
         print('Passwort gespeichert. Einen laufenden Server bitte neu starten.')
     else:
-        create_app().run(host='127.0.0.1', port=5000, debug=False, threaded=True, use_reloader=False)
+        create_app().run(host='0.0.0.0', port=5000, debug=False, threaded=True, use_reloader=False)
