@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 config.json
 .pytest_cache/
+questions.json
+categories.json
