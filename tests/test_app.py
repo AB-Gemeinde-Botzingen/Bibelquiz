@@ -159,6 +159,52 @@ class ApplicationTests(unittest.TestCase):
         self.assertEqual(exported.get_json(), self.data)
         self.assertIn('attachment', exported.headers['Content-Disposition'])
 
+    def test_custom_category_persistence_validation_and_wheel(self):
+        self.assertEqual(self.post('/api/admin/categories', {'name': 'Paulus'}).status_code, 401)
+        self.post('/api/admin/login', {'password': 'test-password'})
+        self.assertEqual(self.post('/api/admin/categories', {'name': '  Paulus  '}).status_code, 201)
+        for name in ('paulus', '', ' ' * 3, 'x' * 61, None):
+            self.assertEqual(self.post('/api/admin/categories', {'name': name}).status_code, 400)
+        self.assertIn('Paulus', self.client.get('/api/admin/categories').get_json())
+        self.assertNotIn('Paulus', self.post('/api/start', {'mode': 'wheel'}).get_json()['categories'])
+        q = dict(self.data[0], id='paulus-test', category='Paulus')
+        self.assertEqual(self.post('/api/admin/questions', q).status_code, 200)
+        restarted = create_app({'TESTING': True, 'QUESTIONS_PATH': self.path})
+        self.assertIsNotNone(restarted)
+        self.assertEqual(load_questions(self.path)[-1]['category'], 'Paulus')
+        with patch('app.secrets.SystemRandom') as rng:
+            rng.return_value.choice.side_effect = lambda items: items[-1]
+            result = self.post('/api/start', {'mode': 'wheel'})
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.get_json()['category'], 'Paulus')
+        self.assertEqual(result.get_json()['question']['id'], q['id'])
+        self.assertEqual(self.client.delete('/api/admin/questions/paulus-test', headers={'X-CSRF-Token': self.token}).status_code, 200)
+        self.assertNotIn('Paulus', self.post('/api/start', {'mode': 'wheel'}).get_json()['categories'])
+
+    def test_delete_category_protection_and_persistence(self):
+        def delete(name, csrf=True):
+            return self.client.delete('/api/admin/categories', json={'name': name}, headers={'X-CSRF-Token': self.token} if csrf else {})
+        self.assertEqual(delete('Paulus').status_code, 401)
+        self.post('/api/admin/login', {'password': 'test-password'})
+        self.post('/api/admin/categories', {'name': 'Paulus'})
+        self.assertEqual(delete('Paulus', csrf=False).status_code, 403)
+        self.assertEqual(delete(CATEGORIES[0]).status_code, 400)
+        self.assertEqual(delete('Unbekannt').status_code, 400)
+        self.assertEqual(delete(None).status_code, 400)
+        q = dict(self.data[0], id='paulus-test', category='Paulus')
+        self.post('/api/admin/questions', q)
+        before = self.path.with_name('categories.json').read_bytes()
+        self.assertEqual(delete('Paulus').status_code, 400)
+        self.assertEqual(before, self.path.with_name('categories.json').read_bytes())
+        q['category'] = CATEGORIES[0]
+        self.assertEqual(self.post('/api/admin/questions?id=paulus-test', q).status_code, 200)
+        self.assertEqual(delete('Paulus').status_code, 200)
+        self.assertNotIn('Paulus', self.client.get('/api/admin/categories').get_json())
+        restarted = create_app({'TESTING': True, 'QUESTIONS_PATH': self.path})
+        self.assertIsNotNone(restarted)
+        self.assertNotIn('Paulus', json.loads(self.path.with_name('categories.json').read_text()))
+        self.assertEqual(len(load_questions(self.path)), len(self.data) + 1)
+
     def test_snapshot_survives_catalog_changes(self):
         current = self.post('/api/start', {'mode': 'wheel'}).get_json()
         q = next(q for q in self.data if q['id'] == current['question']['id'])

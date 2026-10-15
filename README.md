@@ -1,6 +1,6 @@
 # Entdecke die Bibel!
 
-Eine lokale Quizstation für Ubuntu mit Touchmonitor: Glücksrad mit sechs Kategorien, Wissensquiz mit fünf Fragen und drei Schwierigkeitsgraden sowie passwortgeschützte Fragenverwaltung. Python, Flask, HTML, CSS und Vanilla JavaScript. Keine externen Assets oder Dienste zur Laufzeit.
+Eine lokale Quizstation für Ubuntu mit Touchmonitor: Glücksrad mit erweiterbaren Kategorien, Wissensquiz mit fünf Fragen und drei Schwierigkeitsgraden sowie passwortgeschützte Fragenverwaltung. Python, Flask, HTML, CSS und Vanilla JavaScript. Keine externen Assets oder Dienste zur Laufzeit.
 
 ## Schnell starten
 
@@ -84,6 +84,8 @@ Die Skripte ersetzen keine Betriebssystemeinrichtung: Automatische Desktopanmeld
 
 ## Fragen bearbeiten
 
+Unter **Kategorien** einen Namen eingeben und **Kategorie anlegen** wählen. Die neue Kategorie steht sofort im Frageneditor zur Auswahl und erscheint nach der ersten gespeicherten Frage im Glücksrad. Leere zusätzliche Kategorien werden beim Drehen ausgelassen. Selbst angelegte Kategorien lassen sich mit **Löschen** nach Bestätigung entfernen, sobald keine Fragen mehr zugeordnet sind. Vorhandene Fragen zuerst bearbeiten und einer anderen Kategorie zuordnen oder löschen. Die sechs vorgegebenen Kategorien bleiben für den Grundkatalog erhalten. Namen dürfen höchstens 60 Zeichen lang sein und müssen eindeutig sein. Kategorien werden in `categories.json` neben `questions.json` gespeichert und überstehen Serverneustarts. Diese Datei bei Sicherungen und beim Umzug mitnehmen; der Fragenexport enthält nur Fragen. Vor einem Import auf einem anderen Gerät die zusätzlichen Kategorien dort anlegen oder `categories.json` übernehmen.
+
 1. `/admin` separat öffnen und mit dem lokalen Passwort anmelden.
 2. Eine Frage mit **Bearbeiten** öffnen oder **Neue Frage** wählen.
 3. Thema, Level, Fragetyp, Antworten, richtige Antwort, Erklärung und Bibelstelle eintragen. Vor dem Speichern die biblische Richtigkeit selbst prüfen.
@@ -118,7 +120,7 @@ Beispielformat eines Eintrags (ein vollständiger Katalog braucht alle Themen un
 
 ## Spielverhalten
 
-- Das Glücksrad wählt jede der sechs Kategorien mit gleicher Wahrscheinlichkeit. Eine zufällige Frage dieses Themas folgt. Der Segmentmittelpunkt landet genau unter dem oberen Zeiger; Ergebnis und Frage verwenden dieselbe serverseitig ausgewählte Kategorie.
+- Das Glücksrad wählt jede der mit Fragen gefüllten Kategorien mit gleicher Wahrscheinlichkeit. Eine zufällige Frage dieses Themas folgt. Der Segmentmittelpunkt landet genau unter dem oberen Zeiger; Ergebnis und Frage verwenden dieselbe serverseitig ausgewählte Kategorie.
 - Das Wissensquiz wählt fünf unterschiedliche Fragen des gewählten Levels. Jede richtige Antwort zählt 100 Punkte, maximal 500. Eine Frage lässt sich nur einmal werten.
 - Beide Modi zeigen Lösung, kurze Erklärung und Bibelstelle. Die Ergebnisansicht lädt zu einer neuen Runde ein.
 - Nach 90 Sekunden ohne Berührung, Maus- oder Tastaturinteraktion kehrt die Spieleroberfläche zum Start zurück. Während der Drehung einschließlich Themenanzeige pausiert der Reset. Danach beginnen neue 90 Sekunden. Die Administration hat keinen Spielerreset.

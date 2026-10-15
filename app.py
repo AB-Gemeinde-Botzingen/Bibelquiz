@@ -19,7 +19,8 @@ LEVELS = ['Entdecker', 'Kenner', 'Experte']
 LOCK = threading.RLock()
 
 
-def validate_questions(data):
+def validate_questions(data, categories=None):
+    categories = CATEGORIES if categories is None else categories
     if not isinstance(data, list) or not 1 <= len(data) <= 2000:
         raise ValueError('Der Katalog muss eine Liste mit 1 bis 2000 Fragen sein.')
     ids = set()
@@ -33,7 +34,7 @@ def validate_questions(data):
         if q['id'] in ids:
             raise ValueError(f'Doppelte ID: {q["id"]}')
         ids.add(q['id'])
-        if q['category'] not in CATEGORIES or q['difficulty'] not in LEVELS:
+        if q['category'] not in categories or q['difficulty'] not in LEVELS:
             raise ValueError(f'Frage {n}: unbekannte Kategorie oder Schwierigkeit.')
         if q['type'] not in ('multiple_choice', 'true_false'):
             raise ValueError(f'Frage {n}: unbekannter Fragetyp.')
@@ -73,13 +74,26 @@ def atomic_json(path, data):
             os.unlink(temp)
 
 
+def load_categories(path):
+    category_path = Path(path).with_name('categories.json')
+    if not category_path.exists():
+        return list(CATEGORIES)
+    with category_path.open(encoding='utf-8') as f:
+        categories = json.load(f)
+    if (not isinstance(categories, list) or not all(isinstance(c, str) and c.strip() == c and 1 <= len(c) <= 60 for c in categories)
+            or len({c.casefold() for c in categories}) != len(categories)
+            or not set(CATEGORIES).issubset(categories)):
+        raise ValueError('Ungültige Kategorienliste.')
+    return categories
+
+
 def load_questions(path):
     with open(path, encoding='utf-8') as f:
-        return validate_questions(json.load(f))
+        return validate_questions(json.load(f), load_categories(path))
 
 
 def save_questions(path, data):
-    validate_questions(data)
+    validate_questions(data, load_categories(path))
     atomic_json(path, data)
 
 
@@ -153,7 +167,8 @@ def create_app(test_config=None):
         questions = load_questions(app.config['QUESTIONS_PATH'])
         rng = secrets.SystemRandom()
         if mode == 'wheel':
-            category = rng.choice(CATEGORIES)
+            categories = [c for c in load_categories(app.config['QUESTIONS_PATH']) if any(q['category'] == c for q in questions)]
+            category = rng.choice(categories)
             selected = [rng.choice([q for q in questions if q['category'] == category])]
         elif mode == 'quiz' and body.get('difficulty') in LEVELS:
             selected = rng.sample([q for q in questions if q['difficulty'] == body['difficulty']], 5)
@@ -175,7 +190,7 @@ def create_app(test_config=None):
                 del games[next(iter(games))]
             games[game_id] = dict(questions=selected, index=0, score=0, answered=False, mode=mode, created=now)
         session['game_id'] = game_id
-        return jsonify(game_id=game_id, category=category, question=public_question(selected[0]), number=1, total=len(selected), score=0)
+        return jsonify(categories=list(dict.fromkeys(q['category'] for q in questions)), game_id=game_id, category=category, question=public_question(selected[0]), number=1, total=len(selected), score=0)
 
     def active_game(body):
         gid = session.get('game_id')
@@ -232,6 +247,43 @@ def create_app(test_config=None):
     def logout():
         session.pop('admin', None)
         return jsonify(ok=True)
+
+    @app.get('/api/admin/categories')
+    def admin_categories():
+        return jsonify(load_categories(app.config['QUESTIONS_PATH']))
+
+    @app.post('/api/admin/categories')
+    def add_category():
+        body = request.get_json()
+        name = body.get('name') if isinstance(body, dict) else None
+        if not isinstance(name, str) or not 1 <= len(name.strip()) <= 60:
+            raise ValueError('Bitte einen Kategorienamen mit 1 bis 60 Zeichen eingeben.')
+        name = name.strip()
+        with LOCK:
+            categories = load_categories(app.config['QUESTIONS_PATH'])
+            if name.casefold() in {c.casefold() for c in categories}:
+                raise ValueError('Diese Kategorie ist bereits vorhanden.')
+            categories.append(name)
+            atomic_json(Path(app.config['QUESTIONS_PATH']).with_name('categories.json'), categories)
+        return jsonify(categories=categories, name=name), 201
+
+    @app.delete('/api/admin/categories')
+    def delete_category():
+        body = request.get_json()
+        name = body.get('name') if isinstance(body, dict) else None
+        if not isinstance(name, str):
+            raise ValueError('Bitte eine gültige Kategorie wählen.')
+        with LOCK:
+            categories = load_categories(app.config['QUESTIONS_PATH'])
+            if name not in categories:
+                raise ValueError('Kategorie nicht gefunden.')
+            if name in CATEGORIES:
+                raise ValueError('Die vorgegebenen Kategorien werden für den Grundkatalog benötigt und können nicht gelöscht werden.')
+            if any(q['category'] == name for q in load_questions(app.config['QUESTIONS_PATH'])):
+                raise ValueError('Diese Kategorie enthält noch Fragen. Bitte zuerst die Fragen einer anderen Kategorie zuordnen oder löschen.')
+            categories.remove(name)
+            atomic_json(Path(app.config['QUESTIONS_PATH']).with_name('categories.json'), categories)
+        return jsonify(categories=categories)
 
     @app.get('/api/admin/questions')
     def admin_questions():

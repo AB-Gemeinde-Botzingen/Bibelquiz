@@ -146,3 +146,16 @@
 /* Pointergesten auf dem Rad gehören dem Spiel, nicht dem Seitenscrollen. */
 #wheel-svg { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 #wheel-svg.dragging { cursor: grabbing; }
+
+#category-form .primary {
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+#category-list .delete {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+}

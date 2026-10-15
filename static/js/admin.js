@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const csrf=document.querySelector('meta[name="csrf-token"]').content;
 let questions=[],editing=null,working=false;
-const categories=['Jesus','Bibelgeschichten','Menschen der Bibel','Schätzfragen','Wahr oder falsch?','Überraschung'];
+let categories=[];
 const levels=['Entdecker','Kenner','Experte'];
 function status(text,bad=false){$('admin-status').textContent=text;$('admin-status').classList.toggle('bad',bad);$('admin-status').hidden=false;}
 async function api(path,method='GET',body){
@@ -38,7 +38,23 @@ function renderList(){
     const del=document.createElement('button');del.className='delete';del.textContent='Löschen';del.addEventListener('click',()=>remove(q));row.append(text,button,del);$('catalog').append(row);
   });
 }
-async function load(){questions=await api('/api/admin/questions');$('management').hidden=false;$('login-panel').hidden=true;renderList();}
+function renderCategories(){
+  const selected=$('category').value;choices('category',categories);if(categories.includes(selected))$('category').value=selected;
+  $('category-list').replaceChildren();
+  categories.forEach(name=>{
+    const row=document.createElement('div');row.className='admin-row';
+    const label=document.createElement('div');label.textContent=name;
+    const button=document.createElement('button');button.type='button';button.className='delete';button.textContent='Löschen';button.setAttribute('aria-label',`Kategorie ${name} löschen`);
+    button.addEventListener('click',()=>removeCategory(name));row.append(label,button);$('category-list').append(row);
+  });
+}
+async function removeCategory(name){
+  if(working||!confirm(`Kategorie „${name}“ löschen?`))return;
+  working=true;
+  try{const data=await api('/api/admin/categories','DELETE',{name});categories=data.categories;renderCategories();status('Kategorie gelöscht.');}
+  catch(e){status(e.message,true);}finally{working=false;}
+}
+async function load(){[questions,categories]=await Promise.all([api('/api/admin/questions'),api('/api/admin/categories')]);renderCategories();$('management').hidden=false;$('login-panel').hidden=true;renderList();}
 $('login-form').addEventListener('submit',async event=>{event.preventDefault();if(working)return;working=true;try{await api('/api/admin/login','POST',{password:$('password').value});$('password').value='';await load();status('Angemeldet.');}catch(e){status(e.message,true);}finally{working=false;}});
 $('logout').addEventListener('click',async()=>{try{await api('/api/admin/logout','POST',{});questions=[];$('management').hidden=true;$('login-panel').hidden=false;status('Abgemeldet.');}catch(e){status(e.message,true);}});
 $('new-question').addEventListener('click',()=>{edit();$('qtext').focus();});$('cancel-edit').addEventListener('click',()=>edit());$('search').addEventListener('input',renderList);
@@ -57,3 +73,9 @@ $('import-file').addEventListener('change',async()=>{
   try{const data=JSON.parse(await file.text());if(!confirm(`Gesamten Katalog durch ${Array.isArray(data)?data.length:'diese'} Fragen ersetzen?\nExportiere vorher eine Sicherung.`))return;await api('/api/admin/import','POST',data);await load();edit();status('Katalog importiert.');}catch(e){status(e.message,true);}finally{working=false;$('import-file').value='';}
 });
 edit();load().catch(()=>{});
+
+$('category-form').addEventListener('submit',async event=>{
+  event.preventDefault();if(working)return;working=true;
+  try{const data=await api('/api/admin/categories','POST',{name:$('category-name').value});categories=data.categories;renderCategories();$('category').value=data.name;$('category-form').reset();status('Kategorie angelegt. Du kannst jetzt eine Frage dazu speichern.');}
+  catch(e){status(e.message,true);}finally{working=false;}
+});

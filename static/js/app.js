@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const categories = ['Jesus','Bibelgeschichten','Menschen der Bibel','Schätzfragen','Wahr oder falsch?','Überraschung'];
+let categories = ['Jesus','Bibelgeschichten','Menschen der Bibel','Schätzfragen','Wahr oder falsch?','Überraschung'];
 let screen = 'home', mode = null, game = null, busy = false, spinning = false;
 let lastTouch = Date.now(), generation = 0, rotation = 0, results = [], wheelDelay;
 const csrf = document.querySelector('meta[name="csrf-token"]').content;
@@ -55,15 +55,17 @@ async function startQuiz(difficulty) {
 function buildWheel() {
   const ns='http://www.w3.org/2000/svg', disc=$('wheel-disc');
   const colors=['#96adcb','#d2ccbe','#cad6e5','#f4f2ef','#c0cfe1','#e8caca'];
-  const labels=[['Jesus'],['Bibel-','geschichten'],['Menschen','der Bibel'],['Schätzfragen'],['Wahr oder','falsch?'],['Überraschung']];
+  disc.replaceChildren();
+  const step=360/categories.length;
+  const labels=categories.map(name=>name.match(/.{1,16}(?:\s|$)|\S{1,16}/g)?.map(line=>line.trim())||[name]);
   const point=angle => [300+280*Math.cos(angle*Math.PI/180),300+280*Math.sin(angle*Math.PI/180)];
   categories.forEach((_,i) => {
-    const a=point(-90+i*60), b=point(-90+(i+1)*60);
+    const a=point(-90+i*step), b=point(-90+(i+1)*step);
     const path=document.createElementNS(ns,'path');
     path.setAttribute('d',`M300 300 L${a[0]} ${a[1]} A280 280 0 0 1 ${b[0]} ${b[1]} Z`);
-    path.setAttribute('fill',colors[i]);path.setAttribute('stroke','#ffffff');path.setAttribute('stroke-width','3');disc.append(path);
+    path.setAttribute('fill',colors[i%colors.length]);path.setAttribute('stroke','#ffffff');path.setAttribute('stroke-width','3');disc.append(path);
     const group=document.createElementNS(ns,'g');
-    group.setAttribute('transform',`translate(300 300) rotate(${i*60+30})`);
+    group.setAttribute('transform',`translate(300 300) rotate(${i*step+step/2})`);
     const text=document.createElementNS(ns,'text');
     text.setAttribute('text-anchor','middle');text.setAttribute('fill','#003b73');text.setAttribute('font-size','20');text.setAttribute('font-family','Arial, sans-serif');text.setAttribute('font-weight','700');
     labels[i].forEach((line,n) => {const t=document.createElementNS(ns,'tspan');t.setAttribute('x','0');t.setAttribute('y',String(-190+n*25-(labels[i].length-1)*10));t.textContent=line;text.append(t);});
@@ -72,9 +74,10 @@ function buildWheel() {
   const rim=document.createElementNS(ns,'circle');rim.setAttribute('cx','300');rim.setAttribute('cy','300');rim.setAttribute('r','283');rim.setAttribute('fill','none');rim.setAttribute('stroke','#003b73');rim.setAttribute('stroke-width','9');disc.append(rim);
 }
 function wheelTarget(index, current, direction = 1) {
-  // Segment i liegt von i*60 bis (i+1)*60 Grad im Uhrzeigersinn ab oben.
+  // Segment i liegt von i*step bis (i+1)*step Grad im Uhrzeigersinn ab oben.
   // Die Mitte landet bei 0 Grad, also genau unter dem oberen Zeiger.
-  const target=(360-(index*60+30))%360;
+  const step=360/categories.length;
+  const target=(360-(index*step+step/2))%360;
   const normalized=((current%360)+360)%360;
   return direction < 0
     ? current-360*5-((normalized-target+360)%360)
@@ -101,6 +104,7 @@ async function spinWheel(direction = 1) {
   try {
     const data=await api('/api/start',{mode:'wheel'});
     if(current !== generation) return;
+    categories=data.categories;buildWheel();
     mode='wheel';game=data;
     rotation=wheelTarget(categories.indexOf(data.category),rotation,direction);
     await animateWheel(rotation);
