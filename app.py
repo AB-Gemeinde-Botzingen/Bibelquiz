@@ -147,7 +147,7 @@ def create_app(test_config=None):
 
     @app.get('/')
     def index():
-        return render_template('index.html', csrf=session['csrf'])
+        return render_template('index.html', csrf=session['csrf'], categories=playable_categories())
 
     @app.get('/admin')
     def admin():
@@ -156,6 +156,15 @@ def create_app(test_config=None):
     @app.get('/api/health')
     def health():
         return jsonify(status='ok')
+
+    def playable_categories():
+        with LOCK:
+            questions = load_questions(app.config['QUESTIONS_PATH'])
+            return list(dict.fromkeys(q['category'] for q in questions))
+
+    @app.get('/api/categories')
+    def public_categories():
+        return jsonify(playable_categories())
 
     def public_question(q):
         return {k: q[k] for k in ('id', 'category', 'difficulty', 'type', 'question', 'options')}

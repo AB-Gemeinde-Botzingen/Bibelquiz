@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-let categories = ['Jesus','Bibelgeschichten','Menschen der Bibel','Schätzfragen','Wahr oder falsch?','Überraschung'];
+let categories = JSON.parse($('wheel-svg').dataset.categories);
 let screen = 'home', mode = null, game = null, busy = false, spinning = false;
 let lastTouch = Date.now(), generation = 0, rotation = 0, results = [], wheelDelay;
 const csrf = document.querySelector('meta[name="csrf-token"]').content;
@@ -36,7 +36,19 @@ $('brand-home').addEventListener('click',home);
 $('home-button').addEventListener('click',home);
 $('result-home').addEventListener('click',home);
 $('dismiss-error').addEventListener('click',() => $('error').hidden = true);
-$('choose-wheel').addEventListener('click',() => {mode='wheel';show('wheel');});
+$('choose-wheel').addEventListener('click',async () => {
+  if(busy)return;
+  busy=true;
+  const current=++generation;
+  try {
+    const response=await fetch('/api/categories');
+    if(!response.ok)throw new Error('Die Kategorien konnten nicht geladen werden.');
+    const updated=await response.json();
+    if(current!==generation)return;
+    categories=updated;buildWheel();mode='wheel';show('wheel');
+  } catch(e) {if(current===generation)showError(e.message);}
+  finally {if(current===generation)busy=false;}
+});
 $('choose-quiz').addEventListener('click',() => {mode='quiz';show('levels');});
 $('play-again').addEventListener('click',() => show('levels'));
 document.querySelectorAll('[data-level]').forEach(button => button.addEventListener('click',() => startQuiz(button.dataset.level)));
@@ -57,7 +69,7 @@ function buildWheel() {
   const colors=['#96adcb','#d2ccbe','#cad6e5','#f4f2ef','#c0cfe1','#e8caca'];
   disc.replaceChildren();
   const step=360/categories.length;
-  const labels=categories.map(name=>name.match(/.{1,16}(?:\s|$)|\S{1,16}/g)?.map(line=>line.trim())||[name]);
+  const labelWidth=Math.max(8,Math.min(160,2*125*Math.sin(Math.min(step,90)*Math.PI/360)-12));
   const point=angle => [300+280*Math.cos(angle*Math.PI/180),300+280*Math.sin(angle*Math.PI/180)];
   categories.forEach((_,i) => {
     const a=point(-90+i*step), b=point(-90+(i+1)*step);
@@ -66,10 +78,20 @@ function buildWheel() {
     path.setAttribute('fill',colors[i%colors.length]);path.setAttribute('stroke','#ffffff');path.setAttribute('stroke-width','3');disc.append(path);
     const group=document.createElementNS(ns,'g');
     group.setAttribute('transform',`translate(300 300) rotate(${i*step+step/2})`);
-    const text=document.createElementNS(ns,'text');
-    text.setAttribute('text-anchor','middle');text.setAttribute('fill','#003b73');text.setAttribute('font-size','20');text.setAttribute('font-family','Arial, sans-serif');text.setAttribute('font-weight','700');
-    labels[i].forEach((line,n) => {const t=document.createElementNS(ns,'tspan');t.setAttribute('x','0');t.setAttribute('y',String(-190+n*25-(labels[i].length-1)*10));t.textContent=line;text.append(t);});
-    group.append(text);disc.append(group);
+    const label=document.createElementNS(ns,'foreignObject');
+    label.setAttribute('x',String(-labelWidth/2));label.setAttribute('y','-252.5');
+    label.setAttribute('width',String(labelWidth));label.setAttribute('height','125');
+    const box=document.createElementNS('http://www.w3.org/1999/xhtml','div');
+    box.className='wheel-label';box.setAttribute('lang','de');
+    const text=document.createElementNS('http://www.w3.org/1999/xhtml','span');
+    text.textContent=categories[i];box.append(text);label.append(box);
+    const title=document.createElementNS(ns,'title');title.textContent=categories[i];
+    group.append(title,label);disc.append(group);
+    // Erst nach dem Einfügen messen: Der Browser trennt nach deutschen Regeln.
+    for(let size=20;size>=2;size-=0.5){
+      box.style.fontSize=`${size}px`;
+      if(text.offsetHeight<=125 && box.scrollWidth<=Math.ceil(labelWidth))break;
+    }
   });
   const rim=document.createElementNS(ns,'circle');rim.setAttribute('cx','300');rim.setAttribute('cy','300');rim.setAttribute('r','283');rim.setAttribute('fill','none');rim.setAttribute('stroke','#003b73');rim.setAttribute('stroke-width','9');disc.append(rim);
 }

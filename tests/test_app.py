@@ -172,6 +172,8 @@ class ApplicationTests(unittest.TestCase):
         restarted = create_app({'TESTING': True, 'QUESTIONS_PATH': self.path})
         self.assertIsNotNone(restarted)
         self.assertEqual(load_questions(self.path)[-1]['category'], 'Paulus')
+        self.assertIn('Paulus', self.client.get('/api/categories').get_json())
+        self.assertIn(b'Paulus', self.client.get('/').data)
         with patch('app.secrets.SystemRandom') as rng:
             rng.return_value.choice.side_effect = lambda items: items[-1]
             result = self.post('/api/start', {'mode': 'wheel'})
