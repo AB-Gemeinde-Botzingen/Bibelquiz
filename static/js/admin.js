@@ -48,10 +48,31 @@ function renderCategories(){
     button.addEventListener('click',()=>removeCategory(name));row.append(label,button);$('category-list').append(row);
   });
 }
+function confirmCategoryQuestions(name,count){
+  return new Promise(resolve=>{
+    const dialog=document.createElement('dialog');dialog.className='category-delete-dialog';
+    const title=document.createElement('h2');title.textContent='Fragen mitlöschen?';
+    const message=document.createElement('p');message.textContent=`Die Kategorie „${name}“ enthält ${count} Frage(n). Sollen die Kategorie und diese Fragen endgültig gelöscht werden?`;
+    const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Abbrechen';
+    const remove=document.createElement('button');remove.type='button';remove.className='primary';remove.textContent='Kategorie und Fragen löschen';
+    const finish=value=>{dialog.close();dialog.remove();resolve(value);};
+    cancel.addEventListener('click',()=>finish(false));remove.addEventListener('click',()=>finish(true));
+    dialog.addEventListener('cancel',event=>{event.preventDefault();finish(false);});
+    dialog.append(title,message,cancel,remove);document.body.append(dialog);dialog.showModal();cancel.focus();
+  });
+}
 async function removeCategory(name){
   if(working||!confirm(`Kategorie „${name}“ löschen?`))return;
   working=true;
-  try{const data=await api('/api/admin/categories','DELETE',{name});categories=data.categories;renderCategories();status('Kategorie gelöscht.');}
+  try{
+    const currentQuestions=await api('/api/admin/questions');
+    const count=currentQuestions.filter(q=>q.category===name).length;
+    if(count && !await confirmCategoryQuestions(name,count))return;
+    const data=await api('/api/admin/categories','DELETE',{name,delete_questions:count>0});
+    await load();
+    if(editing && !questions.some(q=>q.id===editing))edit();
+    status(`Kategorie gelöscht.${data.deleted_questions?` ${data.deleted_questions} Frage(n) mitgelöscht.`:''}`);
+  }
   catch(e){status(e.message,true);}finally{working=false;}
 }
 async function load(){[questions,categories]=await Promise.all([api('/api/admin/questions'),api('/api/admin/categories')]);renderCategories();$('management').hidden=false;$('login-panel').hidden=true;renderList();}

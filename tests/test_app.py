@@ -11,7 +11,7 @@ from app import BASE, CATEGORIES, LEVELS, atomic_json, create_app, evaluate_answ
 
 class QuestionsTests(unittest.TestCase):
     def setUp(self):
-        self.data = load_questions(BASE / 'questions.json')
+        self.data = [q for q in load_questions(BASE / 'questions.json') if q['category'] in CATEGORIES]
         self.temp = tempfile.TemporaryDirectory()
         self.path = Path(self.temp.name) / 'questions.json'
         save_questions(self.path, self.data)
@@ -81,7 +81,7 @@ class ApplicationTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.path = Path(self.temp.name) / 'questions.json'
-        self.data = load_questions(BASE / 'questions.json')
+        self.data = [q for q in load_questions(BASE / 'questions.json') if q['category'] in CATEGORIES]
         save_questions(self.path, self.data)
         self.app = create_app({'TESTING': True, 'QUESTIONS_PATH': self.path, 'ADMIN_PASSWORD_HASH': generate_password_hash('test-password')})
         self.client = self.app.test_client()
@@ -206,6 +206,38 @@ class ApplicationTests(unittest.TestCase):
         self.assertIsNotNone(restarted)
         self.assertNotIn('Paulus', json.loads(self.path.with_name('categories.json').read_text()))
         self.assertEqual(len(load_questions(self.path)), len(self.data) + 1)
+
+    def test_delete_category_with_questions_requires_confirmation(self):
+        self.post('/api/admin/login', {'password': 'test-password'})
+        self.post('/api/admin/categories', {'name': 'Paulus'})
+        q = dict(self.data[0], id='paulus-test', category='Paulus')
+        self.post('/api/admin/questions', q)
+        def delete(confirmed):
+            return self.client.delete('/api/admin/categories', json={'name': 'Paulus', 'delete_questions': confirmed}, headers={'X-CSRF-Token': self.token})
+        before = self.path.read_bytes()
+        for confirmed in (False, 'true', 1):
+            self.assertEqual(delete(confirmed).status_code, 400)
+            self.assertEqual(self.path.read_bytes(), before)
+        result = delete(True)
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.get_json()['deleted_questions'], 1)
+        self.assertEqual(load_questions(self.path), self.data)
+        self.assertNotIn('Paulus', self.client.get('/api/admin/categories').get_json())
+
+    def test_delete_category_preserves_minimum_questions(self):
+        self.post('/api/admin/login', {'password': 'test-password'})
+        self.post('/api/admin/categories', {'name': 'Paulus'})
+        changed = copy.deepcopy(self.data)
+        level_questions = [q for q in changed if q['difficulty'] == LEVELS[0]]
+        for q in level_questions[4:]:
+            q['category'] = 'Paulus'
+        save_questions(self.path, changed)
+        before = self.path.read_bytes()
+        categories_before = self.path.with_name('categories.json').read_bytes()
+        result = self.client.delete('/api/admin/categories', json={'name': 'Paulus', 'delete_questions': True}, headers={'X-CSRF-Token': self.token})
+        self.assertEqual(result.status_code, 400)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(self.path.with_name('categories.json').read_bytes(), categories_before)
 
     def test_snapshot_survives_catalog_changes(self):
         current = self.post('/api/start', {'mode': 'wheel'}).get_json()

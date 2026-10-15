@@ -576,19 +576,5 @@
     "correct": 0,
     "explanation": "Test",
     "reference": "Test"
-  },
-  {
-    "id": "q-mv9uzygq-1gedr",
-    "category": "Paulus",
-    "difficulty": "Entdecker",
-    "type": "true_false",
-    "question": "Test",
-    "options": [
-      "Wahr",
-      "Falsch"
-    ],
-    "correct": 0,
-    "explanation": "Test",
-    "reference": "Test"
   }
 ]

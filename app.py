@@ -288,11 +288,17 @@ def create_app(test_config=None):
                 raise ValueError('Kategorie nicht gefunden.')
             if name in CATEGORIES:
                 raise ValueError('Die vorgegebenen Kategorien werden für den Grundkatalog benötigt und können nicht gelöscht werden.')
-            if any(q['category'] == name for q in load_questions(app.config['QUESTIONS_PATH'])):
-                raise ValueError('Diese Kategorie enthält noch Fragen. Bitte zuerst die Fragen einer anderen Kategorie zuordnen oder löschen.')
+            questions = load_questions(app.config['QUESTIONS_PATH'])
+            remaining = [q for q in questions if q['category'] != name]
+            deleted_count = len(questions) - len(remaining)
+            if deleted_count:
+                if body.get('delete_questions') is not True:
+                    raise ValueError('Diese Kategorie enthält noch Fragen. Bitte das Mitlöschen ausdrücklich bestätigen.')
+                # Mindestumfang prüfen, bevor eine Datei verändert wird.
+                save_questions(app.config['QUESTIONS_PATH'], remaining)
             categories.remove(name)
             atomic_json(Path(app.config['QUESTIONS_PATH']).with_name('categories.json'), categories)
-        return jsonify(categories=categories)
+        return jsonify(categories=categories, deleted_questions=deleted_count)
 
     @app.get('/api/admin/questions')
     def admin_questions():

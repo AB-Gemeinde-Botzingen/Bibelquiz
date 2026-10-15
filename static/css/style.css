@@ -175,3 +175,30 @@
   word-break: normal;
 }
 .wheel-label span { display: block; width: 100%; }
+
+.category-delete-dialog {
+  max-width: 520px;
+  width: calc(100% - 32px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+  color: var(--ink);
+}
+.category-delete-dialog::backdrop { background: #003b7370; }
+.category-delete-dialog p { line-height: 1.5; }
+.category-delete-dialog button { min-height: 44px; padding: 10px 16px; font-size: 14px; margin: 6px 6px 0 0; }
+
+@media (min-width: 851px) {
+  .catalog-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+  }
+  .catalog-panel .admin-list {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    overflow: auto;
+  }
+}
