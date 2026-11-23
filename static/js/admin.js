@@ -1,13 +1,20 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const csrf=document.querySelector('meta[name="csrf-token"]').content;
 let questions=[],editing=null,working=false;
 let categories=[];
 const levels=['Entdecker','Kenner','Experte'];
 function status(text,bad=false){$('admin-status').textContent=text;$('admin-status').classList.toggle('bad',bad);$('admin-status').hidden=false;}
 async function api(path,method='GET',body){
-  const response=await fetch(path,{method,headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},...(body!==undefined?{body:JSON.stringify(body)}:{})});
-  const data=await response.json();if(!response.ok){if(response.status===401){$('management').hidden=true;$('login-panel').hidden=false;}throw new Error(data.error||'Speichern nicht möglich.');}return data;
+  const {response, data} = await sessionRequest(path, method, body);
+  if (!response.ok) {
+    if (response.status === 401) {
+      $('management').hidden = true;
+      $('login-panel').hidden = false;
+      if (path !== '/api/admin/login') throw new Error('Bitte erneut anmelden und den Vorgang wiederholen.');
+    }
+    throw new Error(data.error || 'Speichern nicht möglich.');
+  }
+  return data;
 }
 function choices(id,values){$(id).replaceChildren();values.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;$(id).append(option);});}
 choices('category',categories);choices('difficulty',levels);

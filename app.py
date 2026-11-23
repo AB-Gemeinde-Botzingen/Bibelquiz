@@ -125,7 +125,7 @@ def create_app(test_config=None):
             session['csrf'] = secrets.token_hex(24)
         if request.method in ('POST', 'PUT', 'DELETE'):
             if not secrets.compare_digest(request.headers.get('X-CSRF-Token', ''), session['csrf']):
-                return jsonify(error='Sitzung abgelaufen. Bitte Seite neu laden.'), 403
+                return jsonify(error='Sitzung abgelaufen. Bitte erneut versuchen.', code='csrf_expired'), 403
         if request.path.startswith('/api/admin/') and request.path != '/api/admin/login' and not session.get('admin'):
             return jsonify(error='Bitte als Administrator anmelden.'), 401
 
@@ -152,6 +152,10 @@ def create_app(test_config=None):
     @app.get('/admin')
     def admin():
         return render_template('admin.html', csrf=session['csrf'], configured=bool(app.config['ADMIN_PASSWORD_HASH']))
+
+    @app.get('/api/csrf')
+    def csrf_token():
+        return jsonify(csrf=session['csrf'])
 
     @app.get('/api/health')
     def health():

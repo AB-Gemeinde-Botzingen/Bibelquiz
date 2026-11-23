@@ -3,10 +3,8 @@ const $ = id => document.getElementById(id);
 let categories = JSON.parse($('wheel-svg').dataset.categories);
 let screen = 'home', mode = null, game = null, busy = false, spinning = false;
 let lastTouch = Date.now(), generation = 0, rotation = 0, results = [], wheelDelay;
-const csrf = document.querySelector('meta[name="csrf-token"]').content;
 async function api(path, body = {}) {
-  const response = await fetch(path, {method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(body)});
-  const data = await response.json();
+  const {response, data} = await sessionRequest(path, 'POST', body);
   if (!response.ok) throw new Error(data.error || 'Bitte erneut versuchen.');
   return data;
 }
