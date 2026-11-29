@@ -1,8 +1,38 @@
 # Entdecke die Bibel!
 
-Eine lokale Quizstation für Ubuntu mit Touchmonitor: Glücksrad mit erweiterbaren Kategorien, Wissensquiz mit fünf Fragen und drei Schwierigkeitsgraden sowie passwortgeschützte Fragenverwaltung. Python, Flask, HTML, CSS und Vanilla JavaScript. Keine externen Assets oder Dienste zur Laufzeit.
+Mit dem Bibelquiz kannst du am Computer spielen oder eine Quizstation für deine Gemeinde einrichten. Es gibt ein Glücksrad, drei Schwierigkeitsstufen und eine Verwaltung für Fragen, Kategorien und das Logo.
 
-## Schnell starten
+## Auf Windows oder Mac spielen
+
+1. Öffne die [Download-Seite auf GitHub](https://github.com/AB-Gemeinde-Botzingen/Bibelquiz/releases/latest). Scrolle zum Abschnitt **Assets** und lade die passende ZIP-Datei herunter.
+
+   | Dein Computer | Datei |
+   | --- | --- |
+   | Windows-PC mit Intel- oder AMD-Prozessor | `Bibelquiz-Windows-AMD64.zip` |
+   | Mac mit Apple-Chip, z. B. M1, M2 oder M3 | `Bibelquiz-macOS-arm64.zip` |
+   | Mac mit Intel-Prozessor | `Bibelquiz-macOS-x86_64.zip` |
+
+   Auf dem Mac findest du diese Angabe unter ** → Über diesen Mac**. Wähle die ZIP-Datei, deren Name mit **Bibelquiz-** beginnt.
+
+2. **Entpacke das ZIP.** Auf Windows rechtsklicken, **Alle extrahieren** und dann **Extrahieren** wählen. Auf dem Mac genügt ein Doppelklick auf das ZIP.
+3. Öffne den entpackten Ordner und doppelklicke auf **Bibelquiz starten** (`.exe` auf Windows, `.command` auf dem Mac). Das Quiz öffnet sich im Browser. Falls der Browser geschlossen bleibt, kopiere die Adresse hinter **Quiz** aus dem Startfenster in die Adressleiste.
+
+Zum Spielen brauchst du weder Python noch ein Konto. Nach dem Download funktioniert das Quiz offline. Lass das Startfenster beim Spielen geöffnet und schließe es, wenn du fertig bist.
+
+### Fragen oder Logo ändern
+
+Für die Verwaltung legst du einmalig ein Passwort mit mindestens zehn Zeichen an:
+
+1. Schließe das Quiz-Startfenster, falls es gerade geöffnet ist.
+2. Öffne eine Eingabeaufforderung im entpackten Ordner.
+   - **Windows:** Öffne den Ordner im Explorer, klicke oben in die Adressleiste, tippe `cmd` ein und drücke **Enter**. Gib dann `"Bibelquiz starten.exe" --setup` ein.
+   - **Mac:** Öffne **Terminal** über Spotlight. Ziehe die Datei **Bibelquiz** aus dem entpackten Ordner ins Terminal, tippe danach ein Leerzeichen und `--setup` ein und drücke **Enter**.
+3. Gib dein neues Passwort zweimal ein. Beim Tippen bleiben die Zeichen im Fenster unsichtbar.
+4. Starte das Quiz wieder. Kopiere die Adresse hinter **Verwaltung** aus dem Startfenster in den Browser und melde dich an. Unter **Logo** kannst du ein Bild hochladen und die Vorschau prüfen. [Details zum Logo-Wechsel](#logo-ändern)
+
+Beim Start kann das Betriebssystem eine Sicherheitsmeldung zeigen, weil das Paket keine offizielle Herstellersignatur trägt. Prüfe in diesem Fall, ob das ZIP von der GitHub-Download-Seite oben stammt. [Apple-Hilfe zu Startmeldungen](https://support.apple.com/de-de/102445)
+
+## Mit Python im Projektordner starten
 
 Im Projektordner:
 
@@ -18,22 +48,27 @@ Im Browser **http://127.0.0.1:5000/** öffnen. Verwaltung: **http://127.0.0.1:50
 
 `--setup` fragt zweimal nach einem Passwort (mindestens zehn Zeichen). In `config.json` liegen nur der Passwort-Hash und ein zufälliger Sitzungsschlüssel. Ohne Einrichtung sind Verwaltungszugriffe gesperrt; Spielen ist möglich. Nach Passwortänderungen den Server neu starten. `config.json` nicht veröffentlichen. Für eine neue Sitzung aller Besucher und Administratoren kann bei gestopptem Server die Datei entfernt und anschließend `--setup` ausgeführt werden.
 
-## Desktop-Releases auf GitHub
+## Neue Version veröffentlichen
 
 GitHub Actions baut ZIP-Dateien für Macs mit Apple-Chip, Intel-Macs und
 Windows x64. Bei Pull Requests und Pushes auf `main` stehen die ZIPs im
 jeweiligen Actions-Lauf als Artefakte bereit. Ein manueller Lauf über
 **Actions → Desktop-Builds → Run workflow** baut dieselben Pakete.
 
-Ein Tag wie `v1.0.0` veröffentlicht alle drei ZIPs unter
-[Releases](https://github.com/AB-Gemeinde-Botzingen/Bibelquiz/releases),
-sobald alle Builds und Tests erfolgreich sind. Den Tag auf dem gewünschten,
-bereits gepushten Commit erstellen und pushen:
+Für eine neue Download-Version müssen die Änderungen zuerst auf GitHub sein.
+Ein Tag markiert den Stand, der veröffentlicht werden soll. Die folgenden
+Befehle im Projektordner auf dem gewünschten Commit ausführen und
+`v1.0.0` bei späteren Releases durch die neue Versionsnummer ersetzen:
 
 ```bash
 git tag -a v1.0.0 -m "Bibelquiz v1.0.0"
 git push origin v1.0.0
 ```
+
+Unter [Actions](https://github.com/AB-Gemeinde-Botzingen/Bibelquiz/actions/workflows/desktop-release.yml)
+siehst du den Fortschritt. Sobald alle Tests und Builds erfolgreich sind,
+erscheint die neue Version mit allen drei ZIPs unter
+[Releases](https://github.com/AB-Gemeinde-Botzingen/Bibelquiz/releases).
 
 Die Pakete enthalten den Katalog aus `deployment/release-catalog/` im
 getaggten Commit. Für einen neuen Katalog die geprüften Fassungen von
