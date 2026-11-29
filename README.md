@@ -17,7 +17,11 @@ Mit dem Bibelquiz kannst du am Computer spielen oder eine Quizstation für deine
 2. **Entpacke das ZIP.** Auf Windows rechtsklicken, **Alle extrahieren** und dann **Extrahieren** wählen. Auf dem Mac genügt ein Doppelklick auf das ZIP.
 3. Öffne den entpackten Ordner und doppelklicke auf **Bibelquiz starten** (`.exe` auf Windows, `.command` auf dem Mac). Das Quiz öffnet sich im Browser. Falls der Browser geschlossen bleibt, kopiere die Adresse hinter **Quiz** aus dem Startfenster in die Adressleiste.
 
-Zum Spielen brauchst du weder Python noch ein Konto. Nach dem Download funktioniert das Quiz offline. Lass das Startfenster beim Spielen geöffnet und schließe es, wenn du fertig bist.
+Für den Download über GitHub brauchst du Zugang zum privaten Repository.
+Wenn dir jemand das passende ZIP direkt weitergibt, kannst du gleich mit
+Schritt 2 anfangen. Zum Spielen brauchst du weder Python noch ein Konto.
+Das Quiz funktioniert offline. Lass das Startfenster beim Spielen geöffnet
+und schließe es, wenn du fertig bist.
 
 ### Fragen oder Logo ändern
 
