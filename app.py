@@ -17,7 +17,12 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.exceptions import HTTPException
 
 BUNDLED = getattr(sys, 'frozen', False)
-BASE = Path(sys.executable if BUNDLED else __file__).resolve().parent
+MAC_APP = BUNDLED and sys.platform == 'darwin'
+RESOURCES = Path(__file__).resolve().parent
+if MAC_APP:
+    BASE = Path.home() / 'Library' / 'Application Support' / 'Bibelquiz'
+else:
+    BASE = Path(sys.executable).resolve().parent if BUNDLED else RESOURCES
 CATEGORIES = ['Jesus', 'Bibelgeschichten', 'Menschen der Bibel', 'Schätzfragen', 'Wahr oder falsch?', 'Überraschung']
 LEVELS = ['Entdecker', 'Kenner', 'Experte']
 LOCK = threading.RLock()
@@ -156,7 +161,7 @@ def create_app(test_config=None):
 
     @app.get('/admin')
     def admin():
-        return render_template('admin.html', csrf=session['csrf'], configured=bool(app.config['ADMIN_PASSWORD_HASH']))
+        return render_template('admin.html', csrf=session['csrf'], configured=bool(app.config['ADMIN_PASSWORD_HASH']), mac_app=MAC_APP)
 
     def logo_path():
         return Path(app.config['QUESTIONS_PATH']).with_name('logo.png')
@@ -399,18 +404,95 @@ def create_app(test_config=None):
     return app
 
 
+def set_admin_password(password):
+    path = BASE / 'config.json'
+    local = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'secret_key': secrets.token_hex(32)}
+    local['admin_password_hash'] = generate_password_hash(password)
+    atomic_json(path, local)
+    return local['admin_password_hash']
+
+
+def prepare_mac_catalog():
+    BASE.mkdir(parents=True, exist_ok=True)
+    if (BASE / 'questions.json').exists():
+        return
+    for filename in ('categories.json', 'questions.json'):
+        source = RESOURCES / 'catalog' / filename
+        target = BASE / filename
+        if source.is_file() and not target.exists():
+            atomic_json(target, json.loads(source.read_text(encoding='utf-8')))
+
+
+def open_mac_window():
+    import tkinter as tk
+    from tkinter import messagebox, simpledialog, ttk
+    import webbrowser
+    from werkzeug.serving import make_server
+
+    root = tk.Tk()
+    root.title('Bibelquiz')
+    root.resizable(False, False)
+    root.createcommand('::tk::mac::Quit', root.destroy)
+    try:
+        prepare_mac_catalog()
+        quiz = create_app()
+        server = make_server('127.0.0.1', 0, quiz, threaded=True)
+    except (OSError, ValueError, KeyError) as error:
+        messagebox.showerror('Bibelquiz', f'Das Quiz konnte nicht gestartet werden.\n{error}', parent=root)
+        root.destroy()
+        return
+
+    def change_password():
+        password = simpledialog.askstring('Admin-Passwort', 'Neues Passwort (mindestens 10 Zeichen)', show='*', parent=root)
+        if password is None:
+            return
+        repeated = simpledialog.askstring('Admin-Passwort', 'Passwort wiederholen', show='*', parent=root)
+        if repeated is None:
+            return
+        if len(password) < 10 or password != repeated:
+            messagebox.showerror('Admin-Passwort', 'Passwörter stimmen nicht überein oder sind zu kurz.', parent=root)
+            return
+        try:
+            quiz.config['ADMIN_PASSWORD_HASH'] = set_admin_password(password)
+        except (OSError, ValueError, KeyError) as error:
+            messagebox.showerror('Admin-Passwort', f'Das Passwort konnte nicht gespeichert werden.\n{error}', parent=root)
+            return
+        messagebox.showinfo('Admin-Passwort', 'Passwort gespeichert.', parent=root)
+
+    url = f'http://127.0.0.1:{server.server_port}/'
+
+    def open_browser(path=''):
+        threading.Thread(target=webbrowser.open, args=(url + path,), daemon=True).start()
+
+    panel = ttk.Frame(root, padding=24)
+    panel.pack(fill='both', expand=True)
+    ttk.Button(panel, text='Quiz öffnen', command=open_browser).pack(fill='x', pady=4)
+    ttk.Button(panel, text='Verwaltung öffnen', command=lambda: open_browser('admin')).pack(fill='x', pady=4)
+    ttk.Button(panel, text='Admin-Passwort setzen', command=change_password).pack(fill='x', pady=4)
+    ttk.Button(panel, text='Beenden', command=root.destroy).pack(fill='x', pady=4)
+    worker = threading.Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    try:
+        root.after(0, open_browser)
+        root.mainloop()
+    finally:
+        server.shutdown()
+        worker.join()
+        server.server_close()
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--setup', action='store_true', help='Administratorpasswort einrichten oder ändern')
     args = parser.parse_args()
+    if MAC_APP:
+        open_mac_window()
+        raise SystemExit
     if args.setup:
         password = getpass.getpass('Neues Administratorpasswort (mindestens 10 Zeichen): ')
         if len(password) < 10 or password != getpass.getpass('Passwort wiederholen: '):
             raise SystemExit('Passwörter stimmen nicht überein oder sind zu kurz.')
-        path = BASE / 'config.json'
-        local = json.loads(path.read_text()) if path.exists() else {'secret_key': secrets.token_hex(32)}
-        local['admin_password_hash'] = generate_password_hash(password)
-        atomic_json(path, local)
+        set_admin_password(password)
         print('Passwort gespeichert. Einen laufenden Server bitte neu starten.')
     else:
         if BUNDLED:

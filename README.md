@@ -15,19 +15,20 @@ Ein Offline-Bibelquiz für Gemeinden mit Glücksrad, drei Schwierigkeitsstufen u
    Den Chip oder Prozessor deines Macs findest du unter ** → Über diesen Mac**.
 
 2. Entpacke das ZIP vollständig. Wähle unter Windows per Rechtsklick **Alle extrahieren**. Auf dem Mac genügt ein Doppelklick auf das ZIP.
-3. Öffne den entpackten Ordner und doppelklicke **Bibelquiz starten**. Falls sich der Browser nicht öffnet, kopiere die Adresse hinter **Quiz** aus dem Startfenster in den Browser.
+3. Öffne den entpackten Ordner. Doppelklicke auf dem Mac **Bibelquiz.app** und unter Windows **Bibelquiz starten.exe**. Das Quiz öffnet sich im Browser.
 
 Zum Spielen brauchst du weder Python noch Internet. Zum Beenden schließt du das Startfenster.
 
+**Mac meldet, dass Apple das Quiz nicht auf Schadsoftware überprüfen kann?** Wenn du das ZIP direkt aus dem GitHub-Release geladen hast, schließe die Meldung. Öffne **Systemeinstellungen → Datenschutz & Sicherheit**, scrolle nach unten und klicke auf **Dennoch öffnen**. Bestätige mit **Öffnen**. Falls der Knopf fehlt, versuche den Start erneut und öffne die Einstellungen direkt danach. [Apple-Anleitung](https://support.apple.com/de-de/102445)
+
 ## Fragen, Kategorien und Logo ändern
 
-1. Schließe das Quiz und lege einmalig ein Admin-Passwort mit mindestens zehn Zeichen an.
-   - **Windows:** Tippe in die Adressleiste des entpackten Ordners `cmd` und drücke **Enter**. Führe dann `"Bibelquiz starten.exe" --setup` aus.
-   - **Mac:** Öffne **Terminal**, ziehe die Datei **Bibelquiz** hinein und ergänze ein Leerzeichen und `--setup`. Drücke **Enter**.
-2. Gib das Passwort zweimal ein. Die Eingabe bleibt dabei unsichtbar.
-3. Starte das Quiz und öffne die Adresse hinter **Verwaltung** im Startfenster. Dort kannst du den Katalog bearbeiten, als JSON sichern und unter **Logo** ein PNG-, JPEG- oder WebP-Bild bis 2 MB und 16 Megapixel hochladen oder das Standardlogo wiederherstellen.
+- **Mac:** Klicke im Bibelquiz-Fenster auf **Admin-Passwort setzen** und gib ein Passwort mit mindestens zehn Zeichen zweimal ein. Klicke danach auf **Verwaltung öffnen**.
+- **Windows:** Schließe das Quiz. Tippe in die Adressleiste des entpackten Ordners `cmd` ein und führe `"Bibelquiz starten.exe" --setup` aus. Gib ein Passwort mit mindestens zehn Zeichen zweimal ein. Starte das Quiz wieder und öffne die Adresse hinter **Verwaltung** im Startfenster.
 
-Für einen Umzug oder ein Update sichere `questions.json`, `categories.json` und, falls vorhanden, `logo.png` aus dem Programmordner. Behandle `config.json` mit dem Admin-Passworthash und dem Sitzungsschlüssel als privat.
+In der Verwaltung kannst du den Katalog bearbeiten, als JSON sichern und unter **Logo** ein PNG-, JPEG- oder WebP-Bild bis 2 MB und 16 Megapixel hochladen oder das Standardlogo wiederherstellen.
+
+Für einen Umzug sichere `questions.json`, `categories.json` und, falls vorhanden, `logo.png`. Unter Windows liegen sie im Programmordner. Auf dem Mac öffnest du im Finder **Gehe zu → Gehe zum Ordner** und gibst `~/Library/Application Support/Bibelquiz` ein. Beim Wechsel vom alten Mac-Startskript kannst du diese Dateien bei geschlossener App aus dem alten Ordner dorthin kopieren. Die `config.json` enthält den Admin-Passworthash und den Sitzungsschlüssel und bleibt privat.
 
 ## Aus dem Quellcode starten
 
