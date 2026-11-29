@@ -17,6 +17,66 @@ async function api(path,method='GET',body){
   return data;
 }
 function choices(id,values){$(id).replaceChildren();values.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;$(id).append(option);});}
+const logoInput = $('logo-file');
+const logoPreview = $('logo-preview');
+const logoUrl = logoPreview.getAttribute('src');
+let savedLogoUrl = logoUrl;
+
+function logoStatus(message, bad = false) {
+  const notice = $('logo-status');
+  notice.textContent = message;
+  notice.classList.toggle('bad', bad);
+  notice.hidden = !message;
+  if (bad && $('management').hidden) status(message, true);
+}
+
+logoInput.addEventListener('change', () => {
+  logoStatus('');
+  logoPreview.src = savedLogoUrl;
+  const file = logoInput.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    logoInput.value = '';
+    logoStatus('Das Logo darf höchstens 2 MB groß sein.', true);
+    return;
+  }
+  const reader = new FileReader();
+  reader.addEventListener('load', () => {
+    if (logoInput.files[0] === file) logoPreview.src = reader.result;
+  });
+  reader.readAsDataURL(file);
+});
+
+async function updateLogo(method, file) {
+  if (working) return;
+  working = true;
+  const controls = $('logo-form').querySelectorAll('input, button');
+  controls.forEach(control => { control.disabled = true; });
+  try {
+    await api('/api/admin/logo', method, file);
+    savedLogoUrl = `${logoUrl}?v=${Date.now()}`;
+    logoInput.value = '';
+    logoPreview.src = savedLogoUrl;
+    document.querySelector('.brand .gemeinde-logo').src = savedLogoUrl;
+    document.querySelector('link[rel="icon"]').href = savedLogoUrl;
+    logoStatus(method === 'PUT' ? 'Logo gespeichert.' : 'Standardlogo wiederhergestellt.');
+  } catch (error) {
+    logoStatus(error.message, true);
+  } finally {
+    controls.forEach(control => { control.disabled = false; });
+    working = false;
+  }
+}
+
+$('logo-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const file = logoInput.files[0];
+  if (file) updateLogo('PUT', file);
+});
+$('reset-logo').addEventListener('click', () => {
+  if (!working && confirm('Das mitgelieferte Standardlogo wiederherstellen?')) updateLogo('DELETE');
+});
+
 choices('category',categories);choices('difficulty',levels);
 function optionFields(values){
   const tf=$('type').value==='true_false';const count=tf?2:4;

@@ -5,6 +5,7 @@ config.json
 .pytest_cache/
 questions.json
 categories.json
+/logo.png
 bibelquiz*
 dist/
 !/deployment/release-catalog/questions.json

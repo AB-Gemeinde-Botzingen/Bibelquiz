@@ -1,6 +1,7 @@
 """Kleine, vollständig lokale Quizstation. Start: python app.py."""
 import argparse
 import getpass
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,7 @@ import threading
 from datetime import timedelta
 
 from flask import Flask, jsonify, render_template, request, session
+from PIL import Image, ImageOps
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.exceptions import HTTPException
 
@@ -19,6 +21,7 @@ BASE = Path(sys.executable if BUNDLED else __file__).resolve().parent
 CATEGORIES = ['Jesus', 'Bibelgeschichten', 'Menschen der Bibel', 'Schätzfragen', 'Wahr oder falsch?', 'Überraschung']
 LEVELS = ['Entdecker', 'Kenner', 'Experte']
 LOCK = threading.RLock()
+MAX_LOGO_BYTES = 2 * 1024 * 1024
 
 
 def validate_questions(data, categories=None):
@@ -155,6 +158,17 @@ def create_app(test_config=None):
     def admin():
         return render_template('admin.html', csrf=session['csrf'], configured=bool(app.config['ADMIN_PASSWORD_HASH']))
 
+    def logo_path():
+        return Path(app.config['QUESTIONS_PATH']).with_name('logo.png')
+
+    @app.get('/logo.png')
+    def logo():
+        with LOCK:
+            try:
+                return app.response_class(logo_path().read_bytes(), mimetype='image/png')
+            except FileNotFoundError:
+                return app.send_static_file('images/gemeinde-logo.png')
+
     @app.get('/api/csrf')
     def csrf_token():
         return jsonify(csrf=session['csrf'])
@@ -261,6 +275,40 @@ def create_app(test_config=None):
     @app.post('/api/admin/logout')
     def logout():
         session.pop('admin', None)
+        return jsonify(ok=True)
+
+    @app.put('/api/admin/logo')
+    def upload_logo():
+        data = request.get_data()
+        if len(data) > MAX_LOGO_BYTES:
+            return jsonify(error='Das Logo darf höchstens 2 MB groß sein.'), 413
+        try:
+            with Image.open(BytesIO(data), formats=('PNG', 'JPEG', 'WEBP')) as image:
+                if image.width * image.height > 16_000_000:
+                    raise ValueError('Das Logo darf höchstens 16 Megapixel haben.')
+                resized = ImageOps.exif_transpose(image).convert('RGBA')
+                resized.thumbnail((512, 512))
+                resized.info.clear()
+        except Image.DecompressionBombError:
+            return jsonify(error='Das Logo darf höchstens 16 Megapixel haben.'), 400
+        except (OSError, SyntaxError):
+            return jsonify(error='Bitte ein gültiges PNG-, JPEG- oder WebP-Bild wählen.'), 400
+
+        path = logo_path()
+        with LOCK:
+            with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.logo-', delete=False) as file:
+                temp = Path(file.name)
+            try:
+                resized.save(temp, format='PNG')
+                temp.replace(path)
+            finally:
+                temp.unlink(missing_ok=True)
+        return jsonify(ok=True)
+
+    @app.delete('/api/admin/logo')
+    def reset_logo():
+        with LOCK:
+            logo_path().unlink(missing_ok=True)
         return jsonify(ok=True)
 
     @app.get('/api/admin/categories')

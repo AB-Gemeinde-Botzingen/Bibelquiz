@@ -1,17 +1,21 @@
 import copy
+from io import BytesIO
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
+from PIL import Image
 from werkzeug.security import generate_password_hash
 from app import BASE, CATEGORIES, LEVELS, atomic_json, create_app, evaluate_answer, load_questions, save_questions, validate_questions
+
+RELEASE_QUESTIONS = BASE / 'deployment' / 'release-catalog' / 'questions.json'
 
 
 class QuestionsTests(unittest.TestCase):
     def setUp(self):
-        self.data = [q for q in load_questions(BASE / 'questions.json') if q['category'] in CATEGORIES]
+        self.data = [q for q in load_questions(RELEASE_QUESTIONS) if q['category'] in CATEGORIES]
         self.temp = tempfile.TemporaryDirectory()
         self.path = Path(self.temp.name) / 'questions.json'
         save_questions(self.path, self.data)
@@ -81,7 +85,7 @@ class ApplicationTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.path = Path(self.temp.name) / 'questions.json'
-        self.data = [q for q in load_questions(BASE / 'questions.json') if q['category'] in CATEGORIES]
+        self.data = [q for q in load_questions(RELEASE_QUESTIONS) if q['category'] in CATEGORIES]
         save_questions(self.path, self.data)
         self.app = create_app({'TESTING': True, 'QUESTIONS_PATH': self.path, 'ADMIN_PASSWORD_HASH': generate_password_hash('test-password')})
         self.client = self.app.test_client()
@@ -102,6 +106,30 @@ class ApplicationTests(unittest.TestCase):
         self.assertEqual(self.post('/api/admin/login', {'password': 'wrong'}).status_code, 401)
         self.assertEqual(self.post('/api/admin/login', {'password': 'test-password'}).status_code, 200)
         self.assertEqual(self.client.get('/api/admin/questions').status_code, 200)
+
+    def test_logo_upload_persistence_and_reset(self):
+        endpoint = '/api/admin/logo'
+        headers = {'X-CSRF-Token': self.token}
+        with self.client.get('/logo.png') as response:
+            self.assertEqual(response.status_code, 200)
+            default_logo = response.get_data()
+        image = BytesIO()
+        Image.new('RGB', (800, 400), 'purple').save(image, format='JPEG')
+        self.assertEqual(self.client.put(endpoint, data=image.getvalue(), headers=headers).status_code, 401)
+        self.assertEqual(self.post('/api/admin/login', {'password': 'test-password'}).status_code, 200)
+        self.assertEqual(self.client.put(endpoint, data=image.getvalue()).status_code, 403)
+        self.assertEqual(self.client.put(endpoint, data=image.getvalue(), headers=headers).status_code, 200)
+        self.assertEqual(self.client.put(endpoint, data=b'<svg/>', headers=headers).status_code, 400)
+
+        restarted = create_app({'TESTING': True, 'QUESTIONS_PATH': self.path})
+        with restarted.test_client().get('/logo.png') as response:
+            self.assertEqual(response.mimetype, 'image/png')
+            with Image.open(BytesIO(response.data)) as saved:
+                self.assertEqual((saved.format, saved.size), ('PNG', (512, 256)))
+
+        self.assertEqual(self.client.delete(endpoint, headers=headers).status_code, 200)
+        with self.client.get('/logo.png') as response:
+            self.assertEqual(response.data, default_logo)
 
     def test_quiz_five_unique_questions_and_score(self):
         for level in LEVELS:

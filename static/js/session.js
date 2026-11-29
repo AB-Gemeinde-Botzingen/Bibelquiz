@@ -11,11 +11,15 @@ async function refreshCsrf() {
 }
 
 async function sessionRequest(path, method, body) {
+  const binary = body instanceof Blob;
   const request = async () => {
     const response = await fetch(path, {
       method,
-      headers: {'Content-Type': 'application/json', 'X-CSRF-Token': sessionCsrf},
-      body: body === undefined ? undefined : JSON.stringify(body)
+      headers: {
+        'Content-Type': binary ? 'application/octet-stream' : 'application/json',
+        'X-CSRF-Token': sessionCsrf
+      },
+      body: binary || body === undefined ? body : JSON.stringify(body)
     });
     return {response, data: await response.json()};
   };

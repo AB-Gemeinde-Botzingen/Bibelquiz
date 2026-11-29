@@ -130,7 +130,13 @@
   .quiz-station .mode-card:hover { transform: none; box-shadow: none; }
 }
 
-/* Original-Gemeindelogo: lokal, proportional und ohne Beschnitt. */
+.logo-preview {
+  display: block;
+  object-fit: contain;
+  margin: 12px 0 18px;
+}
+
+/* Das Gemeindelogo bleibt proportional und ohne Beschnitt. */
 .brand .gemeinde-logo {
   display: block;
   width: 78px;

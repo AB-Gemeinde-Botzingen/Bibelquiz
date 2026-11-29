@@ -139,6 +139,22 @@ Danach Chromium mit `Alt+F4` schließen. Der Flask-Dienst läuft weiter. Um den 
 
 Die Skripte ersetzen keine Betriebssystemeinrichtung: Automatische Desktopanmeldung, Bildschirmverhalten und ein echter Neustart müssen auf dem Ubuntu-Zielgerät einmal überprüft werden.
 
+## Logo ändern
+
+Im Browser die Verwaltung unter `/admin` öffnen und anmelden. Im Bereich
+**Logo** eine PNG-, JPEG- oder WebP-Datei auswählen, die Vorschau prüfen und
+**Logo speichern** wählen. Die Datei darf bis zu 2 MB groß sein und bis zu
+16 Megapixel haben. Das Logo erscheint auf der Quiz- und Adminseite sowie
+im Browser-Tab. Eine bereits geöffnete Quizseite bei Bedarf neu laden.
+
+**Standardlogo wiederherstellen** setzt das mitgelieferte Gemeindelogo
+wieder ein. Das eigene Logo bleibt als `logo.png` neben
+`questions.json` erhalten und kann beim Umzug mitkopiert werden.
+
+Bei einer bestehenden Python-Installation vor dem Neustart die
+Abhängigkeiten aus `requirements.txt` erneut installieren. Bei einem
+Desktop-ZIP ist die Bildbibliothek bereits enthalten.
+
 ## Fragen bearbeiten
 
 Unter **Kategorien** einen Namen eingeben und **Kategorie anlegen** wählen. Die neue Kategorie steht sofort im Frageneditor zur Auswahl und erscheint nach der ersten gespeicherten Frage im Glücksrad. Leere zusätzliche Kategorien werden beim Drehen ausgelassen. Selbst angelegte Kategorien lassen sich mit **Löschen** nach Bestätigung entfernen, auch mit zugeordneten Fragen entfernen. Eine zusätzliche Abfrage bestätigt das endgültige Mitlöschen dieser Fragen; bei Abbrechen bleibt alles erhalten. Mindestens fünf Fragen pro Level müssen erhalten bleiben. Die sechs vorgegebenen Kategorien bleiben für den Grundkatalog erhalten. Namen dürfen höchstens 60 Zeichen lang sein und müssen eindeutig sein. Kategorien werden in `categories.json` neben `questions.json` gespeichert und überstehen Serverneustarts. Diese Datei bei Sicherungen und beim Umzug mitnehmen; der Fragenexport enthält nur Fragen. Vor einem Import auf einem anderen Gerät die zusätzlichen Kategorien dort anlegen oder `categories.json` übernehmen.
