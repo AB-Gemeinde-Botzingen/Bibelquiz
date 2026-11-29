@@ -1,0 +1,77 @@
+name: Desktop-Builds
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: macOS-arm64
+            runner: macos-15
+            archive: Bibelquiz-macOS-arm64.zip
+          - target: macOS-x86_64
+            runner: macos-15-intel
+            archive: Bibelquiz-macOS-x86_64.zip
+          - target: Windows-AMD64
+            runner: windows-2025
+            archive: Bibelquiz-Windows-AMD64.zip
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Abhängigkeiten installieren
+        run: python -m pip install -r requirements.txt "PyInstaller>=6.11,<7"
+      - name: Tests ausführen
+        run: python -m unittest discover -s tests
+      - name: Release-Katalog übernehmen
+        run: python -c "from pathlib import Path; from shutil import copyfile; catalog = Path('deployment/release-catalog'); copyfile(catalog / 'questions.json', 'questions.json'); copyfile(catalog / 'categories.json', 'categories.json')"
+      - name: Desktop-ZIP bauen
+        run: python deployment/build-desktop.py
+      - name: ZIP als Build-Artefakt hochladen
+        uses: actions/upload-artifact@v6
+        with:
+          name: desktop-${{ matrix.target }}
+          path: dist/${{ matrix.archive }}
+          if-no-files-found: error
+
+  release:
+    name: GitHub Release veröffentlichen
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: desktop-release-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: desktop-*
+          path: release
+          merge-multiple: true
+      - name: Release mit drei ZIP-Dateien erstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            release/Bibelquiz-macOS-arm64.zip \
+            release/Bibelquiz-macOS-x86_64.zip \
+            release/Bibelquiz-Windows-AMD64.zip \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

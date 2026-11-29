@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import sys
 import tempfile
 import threading
 from datetime import timedelta
@@ -13,7 +14,8 @@ from flask import Flask, jsonify, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.exceptions import HTTPException
 
-BASE = Path(__file__).resolve().parent
+BUNDLED = getattr(sys, 'frozen', False)
+BASE = Path(sys.executable if BUNDLED else __file__).resolve().parent
 CATEGORIES = ['Jesus', 'Bibelgeschichten', 'Menschen der Bibel', 'Schätzfragen', 'Wahr oder falsch?', 'Überraschung']
 LEVELS = ['Entdecker', 'Kenner', 'Experte']
 LOCK = threading.RLock()
@@ -363,4 +365,14 @@ if __name__ == '__main__':
         atomic_json(path, local)
         print('Passwort gespeichert. Einen laufenden Server bitte neu starten.')
     else:
-        create_app().run(host='0.0.0.0', port=5000, debug=False, threaded=True, use_reloader=False)
+        if BUNDLED:
+            import webbrowser
+            from werkzeug.serving import make_server
+
+            with make_server('127.0.0.1', 0, create_app(), threaded=True) as server:
+                url = f'http://127.0.0.1:{server.server_port}/'
+                print(f'Quiz: {url}\nVerwaltung: {url}admin\nZum Beenden dieses Fenster schließen.', flush=True)
+                threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+                server.serve_forever()
+        else:
+            create_app().run(host='0.0.0.0', port=5000, debug=False, threaded=True, use_reloader=False)

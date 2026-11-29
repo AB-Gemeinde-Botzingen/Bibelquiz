@@ -18,6 +18,63 @@ Im Browser **http://127.0.0.1:5000/** öffnen. Verwaltung: **http://127.0.0.1:50
 
 `--setup` fragt zweimal nach einem Passwort (mindestens zehn Zeichen). In `config.json` liegen nur der Passwort-Hash und ein zufälliger Sitzungsschlüssel. Ohne Einrichtung sind Verwaltungszugriffe gesperrt; Spielen ist möglich. Nach Passwortänderungen den Server neu starten. `config.json` nicht veröffentlichen. Für eine neue Sitzung aller Besucher und Administratoren kann bei gestopptem Server die Datei entfernt und anschließend `--setup` ausgeführt werden.
 
+## Desktop-Releases auf GitHub
+
+GitHub Actions baut ZIP-Dateien für Macs mit Apple-Chip, Intel-Macs und
+Windows x64. Bei Pull Requests und Pushes auf `main` stehen die ZIPs im
+jeweiligen Actions-Lauf als Artefakte bereit. Ein manueller Lauf über
+**Actions → Desktop-Builds → Run workflow** baut dieselben Pakete.
+
+Ein Tag wie `v1.0.0` veröffentlicht alle drei ZIPs unter
+[Releases](https://github.com/AB-Gemeinde-Botzingen/Bibelquiz/releases),
+sobald alle Builds und Tests erfolgreich sind. Den Tag auf dem gewünschten,
+bereits gepushten Commit erstellen und pushen:
+
+```bash
+git tag -a v1.0.0 -m "Bibelquiz v1.0.0"
+git push origin v1.0.0
+```
+
+Die Pakete enthalten den Katalog aus `deployment/release-catalog/` im
+getaggten Commit. Für einen neuen Katalog die geprüften Fassungen von
+`questions.json` und `categories.json` dorthin kopieren und vor dem Tag
+committen. Die lokale `config.json` bleibt privat.
+
+## ZIP für Mac oder Windows lokal bauen
+
+Den Build auf dem Zielbetriebssystem im Projektordner ausführen. Python und
+Internet werden für den Build benötigt. `questions.json` und, falls vorhanden,
+`categories.json` vor dem Build in den Projektordner legen.
+
+**Mac (Terminal)**
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt "PyInstaller>=6.11,<7"
+.venv/bin/python deployment/build-desktop.py
+```
+
+**Windows (Eingabeaufforderung)**
+
+```bat
+py -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt "PyInstaller>=6.11,<7"
+.venv\Scripts\python.exe deployment\build-desktop.py
+```
+
+Das fertige ZIP liegt in `dist/`. Es enthält Python, Flask, den aktuellen
+Fragenkatalog und die Kategorien. Die private `config.json` bleibt im
+Projektordner. Für Intel-Macs und Macs mit Apple-Chip jeweils mit einer
+Python-Installation für die entsprechende Architektur bauen.
+
+Zum Spielen das ZIP vollständig entpacken und **Bibelquiz starten.command**
+(Mac) oder **Bibelquiz starten.exe** (Windows) doppelklicken. Der Browser
+öffnet sich automatisch. Zum Beenden das Startfenster schließen. Im ZIP
+steht, wie man bei Bedarf ein eigenes Passwort für die Verwaltung einrichtet.
+Die Pakete sind für die lokale Weitergabe gedacht. Bei heruntergeladenen,
+nicht offiziell signierten Paketen kann das Betriebssystem beim ersten Start
+eine Sicherheitsmeldung anzeigen.
+
 ## Ubuntu einrichten
 
 Die Installation benötigt einmalig Internet oder zuvor bereitgestellte Pakete. Beispiel für einen normalen Ubuntu-Desktop:

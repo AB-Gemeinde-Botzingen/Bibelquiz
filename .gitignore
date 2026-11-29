@@ -6,3 +6,6 @@ config.json
 questions.json
 categories.json
 bibelquiz*
+dist/
+!/deployment/release-catalog/questions.json
+!/deployment/release-catalog/categories.json

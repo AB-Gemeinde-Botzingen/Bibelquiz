@@ -1,0 +1,836 @@
+[
+  {
+    "id": "q001",
+    "category": "Jesus",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Wo wurde Jesus geboren?",
+    "options": [
+      "Jericho",
+      "Bethlehem",
+      "Rom",
+      "Athen"
+    ],
+    "correct": 1,
+    "explanation": "Lukas berichtet, dass Jesus in Bethlehem geboren wurde.",
+    "reference": "Lukas 2,4–7"
+  },
+  {
+    "id": "q002",
+    "category": "Jesus",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Wer war die Mutter von Jesus?",
+    "options": [
+      "Ester",
+      "Sara",
+      "Maria",
+      "Rut"
+    ],
+    "correct": 2,
+    "explanation": "Maria brachte Jesus zur Welt und legte ihn in eine Krippe.",
+    "reference": "Lukas 2,6–7"
+  },
+  {
+    "id": "q003",
+    "category": "Jesus",
+    "difficulty": "Kenner",
+    "type": "multiple_choice",
+    "question": "In welchem Ort verwandelte Jesus Wasser in Wein?",
+    "options": [
+      "Jerusalem",
+      "Bethlehem",
+      "Nazareth",
+      "Kana"
+    ],
+    "correct": 3,
+    "explanation": "Das Johannesevangelium erzählt von diesem Zeichen bei einer Hochzeit in Kana.",
+    "reference": "Johannes 2,1–11"
+  },
+  {
+    "id": "q004",
+    "category": "Jesus",
+    "difficulty": "Kenner",
+    "type": "multiple_choice",
+    "question": "Wen rief Jesus aus dem Grab heraus?",
+    "options": [
+      "Lazarus",
+      "Pilatus",
+      "Herodes",
+      "Zacharias"
+    ],
+    "correct": 0,
+    "explanation": "Jesus rief Lazarus, der daraufhin aus dem Grab kam.",
+    "reference": "Johannes 11,43–44"
+  },
+  {
+    "id": "q005",
+    "category": "Jesus",
+    "difficulty": "Experte",
+    "type": "multiple_choice",
+    "question": "Wer sagte zum auferstandenen Jesus sinngemäß: Du bist mein Herr und mein Gott?",
+    "options": [
+      "Nikodemus",
+      "Thomas",
+      "Pilatus",
+      "Lazarus"
+    ],
+    "correct": 1,
+    "explanation": "Thomas erkannte den auferstandenen Jesus, nachdem dieser ihm seine Wunden gezeigt hatte.",
+    "reference": "Johannes 20,26–29"
+  },
+  {
+    "id": "q006",
+    "category": "Jesus",
+    "difficulty": "Experte",
+    "type": "multiple_choice",
+    "question": "Welche drei Jünger nahm Jesus in Gethsemane mit sich?",
+    "options": [
+      "Matthäus, Philippus und Thomas",
+      "Judas, Andreas und Bartholomäus",
+      "Petrus, Jakobus und Johannes",
+      "Petrus, Thomas und Andreas"
+    ],
+    "correct": 2,
+    "explanation": "Markus nennt Petrus, Jakobus und Johannes als die drei Begleiter.",
+    "reference": "Markus 14,32–33"
+  },
+  {
+    "id": "q007",
+    "category": "Bibelgeschichten",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Wer ging mit seiner Familie in die Arche?",
+    "options": [
+      "David",
+      "Paulus",
+      "Salomo",
+      "Noah"
+    ],
+    "correct": 3,
+    "explanation": "Noah ging mit seiner Familie in die Arche, bevor die Flut kam.",
+    "reference": "1. Mose 7,7"
+  },
+  {
+    "id": "q008",
+    "category": "Bibelgeschichten",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Womit besiegte David Goliat?",
+    "options": [
+      "Mit einer Schleuder und einem Stein",
+      "Mit einem Speer",
+      "Mit einem Bogen",
+      "Mit einem Streitwagen"
+    ],
+    "correct": 0,
+    "explanation": "David traf Goliat mit einem Stein aus seiner Schleuder.",
+    "reference": "1. Samuel 17,49–50"
+  },
+  {
+    "id": "q009",
+    "category": "Bibelgeschichten",
+    "difficulty": "Kenner",
+    "type": "multiple_choice",
+    "question": "Welches Zeichen gab Gott nach der Flut für seinen Bund?",
+    "options": [
+      "Eine goldene Krone",
+      "Den Regenbogen",
+      "Einen Stern",
+      "Eine Wolkensäule"
+    ],
+    "correct": 1,
+    "explanation": "Der Bogen in den Wolken wird als Zeichen des Bundes mit allen Lebewesen genannt.",
+    "reference": "1. Mose 9,12–17"
+  },
+  {
+    "id": "q010",
+    "category": "Bibelgeschichten",
+    "difficulty": "Kenner",
+    "type": "multiple_choice",
+    "question": "In welcher Gefahr befand sich Daniel?",
+    "options": [
+      "In einem brennenden Haus",
+      "Auf einem Streitwagen",
+      "In einer Löwengrube",
+      "Auf einem sinkenden Schiff"
+    ],
+    "correct": 2,
+    "explanation": "Daniel wurde in die Löwengrube geworfen; Gott sandte einen Engel, der die Löwen zurückhielt.",
+    "reference": "Daniel 6,17–23"
+  },
+  {
+    "id": "q011",
+    "category": "Bibelgeschichten",
+    "difficulty": "Experte",
+    "type": "multiple_choice",
+    "question": "Was tat Jesus unmittelbar bevor er den Sturm stillte?",
+    "options": [
+      "Er sammelte Fische",
+      "Er ging am Ufer entlang",
+      "Er las in einer Schriftrolle",
+      "Er schlief im Boot"
+    ],
+    "correct": 3,
+    "explanation": "Jesus schlief hinten im Boot auf einem Kissen, bis die Jünger ihn weckten.",
+    "reference": "Markus 4,38–39"
+  },
+  {
+    "id": "q012",
+    "category": "Bibelgeschichten",
+    "difficulty": "Experte",
+    "type": "multiple_choice",
+    "question": "Wo wurde der kleine Mose ausgesetzt?",
+    "options": [
+      "In einem Kästchen im Schilf am Nil",
+      "Auf einem Berg",
+      "In einem Korb im Tempel",
+      "An einem Brunnen"
+    ],
+    "correct": 0,
+    "explanation": "Seine Mutter setzte das abgedichtete Kästchen ins Schilf am Nilufer.",
+    "reference": "2. Mose 2,3"
+  },
+  {
+    "id": "q013",
+    "category": "Menschen der Bibel",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Wer war der Gegner Davids in der berühmten Kampfgeschichte?",
+    "options": [
+      "Thomas",
+      "Goliat",
+      "Noah",
+      "Jona"
+    ],
+    "correct": 1,
+    "explanation": "Der Philister Goliat trat gegen David an.",
+    "reference": "1. Samuel 17,41–50"
+  },
+  {
+    "id": "q014",
+    "category": "Menschen der Bibel",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Wer wurde von einem großen Fisch verschluckt?",
+    "options": [
+      "Petrus",
+      "Mose",
+      "Jona",
+      "Salomo"
+    ],
+    "correct": 2,
+    "explanation": "Gott ließ einen großen Fisch kommen, der Jona verschluckte. Der Text nennt keine bestimmte Fischart.",
+    "reference": "Jona 2,1"
+  },
+  {
+    "id": "q015",
+    "category": "Menschen der Bibel",
+    "difficulty": "Kenner",
+    "type": "multiple_choice",
+    "question": "Zu welcher Stadt war Saulus unterwegs, als Jesus ihm erschien?",
+    "options": [
+      "Rom",
+      "Korinth",
+      "Bethlehem",
+      "Damaskus"
+    ],
+    "correct": 3,
+    "explanation": "Die Begegnung geschah auf dem Weg nach Damaskus.",
+    "reference": "Apostelgeschichte 9,1–6"
+  },
+  {
+    "id": "q016",
+    "category": "Menschen der Bibel",
+    "difficulty": "Kenner",
+    "type": "multiple_choice",
+    "question": "Wer war die Schwiegermutter von Rut?",
+    "options": [
+      "Noomi",
+      "Maria",
+      "Hanna",
+      "Ester"
+    ],
+    "correct": 0,
+    "explanation": "Rut blieb bei ihrer Schwiegermutter Noomi und ging mit ihr nach Bethlehem.",
+    "reference": "Rut 1,14–19"
+  },
+  {
+    "id": "q017",
+    "category": "Menschen der Bibel",
+    "difficulty": "Experte",
+    "type": "multiple_choice",
+    "question": "Wer wurde durch das Los als Apostel anstelle von Judas bestimmt?",
+    "options": [
+      "Silas",
+      "Matthias",
+      "Barnabas",
+      "Stephanus"
+    ],
+    "correct": 1,
+    "explanation": "Das Los fiel auf Matthias; er wurde den elf Aposteln hinzugezählt.",
+    "reference": "Apostelgeschichte 1,23–26"
+  },
+  {
+    "id": "q018",
+    "category": "Menschen der Bibel",
+    "difficulty": "Experte",
+    "type": "multiple_choice",
+    "question": "Worum bat Salomo Gott, um sein Volk gut regieren zu können?",
+    "options": [
+      "Um ein langes Leben",
+      "Um viel Gold",
+      "Um ein hörendes Herz",
+      "Um ein größeres Heer"
+    ],
+    "correct": 2,
+    "explanation": "Salomo bat um ein hörendes Herz, damit er Recht sprechen und Gut und Böse unterscheiden konnte.",
+    "reference": "1. Könige 3,9–12"
+  },
+  {
+    "id": "q019",
+    "category": "Schätzfragen",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Wie viele Brote standen bei der Speisung der fünftausend zunächst zur Verfügung?",
+    "options": [
+      "Zwei",
+      "Zwölf",
+      "Zwanzig",
+      "Fünf"
+    ],
+    "correct": 3,
+    "explanation": "Die Jünger hatten fünf Brote und zwei Fische.",
+    "reference": "Markus 6,38"
+  },
+  {
+    "id": "q020",
+    "category": "Schätzfragen",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Wie viele Fische standen bei der Speisung der fünftausend zunächst zur Verfügung?",
+    "options": [
+      "Zwei",
+      "Fünf",
+      "Sieben",
+      "Zwölf"
+    ],
+    "correct": 0,
+    "explanation": "Markus nennt zwei Fische zusammen mit fünf Broten.",
+    "reference": "Markus 6,38"
+  },
+  {
+    "id": "q021",
+    "category": "Schätzfragen",
+    "difficulty": "Kenner",
+    "type": "multiple_choice",
+    "question": "Wie viele volle Körbe blieben nach der Speisung der fünftausend übrig?",
+    "options": [
+      "Sieben",
+      "Zwölf",
+      "Drei",
+      "Fünf"
+    ],
+    "correct": 1,
+    "explanation": "Nach dem Essen wurden zwölf Körbe mit übrig gebliebenen Brotstücken und Fischen gefüllt.",
+    "reference": "Markus 6,43"
+  },
+  {
+    "id": "q022",
+    "category": "Schätzfragen",
+    "difficulty": "Kenner",
+    "type": "multiple_choice",
+    "question": "Wie viele Schafe besitzt der Hirte am Anfang des Gleichnisses vom verlorenen Schaf?",
+    "options": [
+      "Fünfzig",
+      "Tausend",
+      "Hundert",
+      "Zehn"
+    ],
+    "correct": 2,
+    "explanation": "Im Gleichnis hat der Hirte hundert Schafe und sucht das eine verlorene.",
+    "reference": "Lukas 15,4"
+  },
+  {
+    "id": "q023",
+    "category": "Schätzfragen",
+    "difficulty": "Experte",
+    "type": "multiple_choice",
+    "question": "Wie viele steinerne Wasserkrüge standen bei der Hochzeit in Kana bereit?",
+    "options": [
+      "Drei",
+      "Sieben",
+      "Zwölf",
+      "Sechs"
+    ],
+    "correct": 3,
+    "explanation": "Johannes erwähnt sechs steinerne Wasserkrüge zur Reinigung.",
+    "reference": "Johannes 2,6"
+  },
+  {
+    "id": "q024",
+    "category": "Schätzfragen",
+    "difficulty": "Experte",
+    "type": "multiple_choice",
+    "question": "Wie viele Tage und Nächte blieb Jona im Fisch?",
+    "options": [
+      "Drei",
+      "Einen",
+      "Sieben",
+      "Vierzig"
+    ],
+    "correct": 0,
+    "explanation": "Das Buch Jona nennt drei Tage und drei Nächte.",
+    "reference": "Jona 2,1"
+  },
+  {
+    "id": "q025",
+    "category": "Wahr oder falsch?",
+    "difficulty": "Entdecker",
+    "type": "true_false",
+    "question": "Jesus wurde nach Lukas in Rom geboren.",
+    "options": [
+      "Wahr",
+      "Falsch"
+    ],
+    "correct": 1,
+    "explanation": "Lukas nennt Bethlehem als den Ort, an dem Jesus geboren wurde.",
+    "reference": "Lukas 2,4–7"
+  },
+  {
+    "id": "q026",
+    "category": "Wahr oder falsch?",
+    "difficulty": "Entdecker",
+    "type": "true_false",
+    "question": "Noah ging mit seiner Familie in die Arche.",
+    "options": [
+      "Wahr",
+      "Falsch"
+    ],
+    "correct": 0,
+    "explanation": "Noah, seine Frau, seine Söhne und deren Frauen gingen in die Arche.",
+    "reference": "1. Mose 7,7"
+  },
+  {
+    "id": "q027",
+    "category": "Wahr oder falsch?",
+    "difficulty": "Kenner",
+    "type": "true_false",
+    "question": "David trug im Kampf gegen Goliat die Rüstung Sauls.",
+    "options": [
+      "Wahr",
+      "Falsch"
+    ],
+    "correct": 1,
+    "explanation": "David legte die Rüstung ab, weil er damit nicht gehen konnte.",
+    "reference": "1. Samuel 17,38–40"
+  },
+  {
+    "id": "q028",
+    "category": "Wahr oder falsch?",
+    "difficulty": "Kenner",
+    "type": "true_false",
+    "question": "Rut verließ Noomi und kehrte allein zu ihrem Volk zurück.",
+    "options": [
+      "Wahr",
+      "Falsch"
+    ],
+    "correct": 1,
+    "explanation": "Orpa kehrte zurück, doch Rut blieb bei Noomi.",
+    "reference": "Rut 1,14–17"
+  },
+  {
+    "id": "q029",
+    "category": "Wahr oder falsch?",
+    "difficulty": "Experte",
+    "type": "true_false",
+    "question": "Salomo bat Gott zuerst um Reichtum.",
+    "options": [
+      "Wahr",
+      "Falsch"
+    ],
+    "correct": 1,
+    "explanation": "Salomo bat um ein hörendes Herz; Gott hob hervor, dass er nicht um Reichtum gebeten hatte.",
+    "reference": "1. Könige 3,9–11"
+  },
+  {
+    "id": "q030",
+    "category": "Wahr oder falsch?",
+    "difficulty": "Experte",
+    "type": "true_false",
+    "question": "Die Mauern von Jericho fielen, nachdem das Volk laut geschrien hatte.",
+    "options": [
+      "Wahr",
+      "Falsch"
+    ],
+    "correct": 0,
+    "explanation": "Nach dem Schall der Posaunen und dem Geschrei des Volkes stürzte die Stadtmauer ein.",
+    "reference": "Josua 6,20"
+  },
+  {
+    "id": "q031",
+    "category": "Überraschung",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Wohin legte Maria ihr neugeborenes Kind?",
+    "options": [
+      "Einen Thron",
+      "Ein Boot",
+      "Einen Wagen",
+      "Eine Krippe"
+    ],
+    "correct": 3,
+    "explanation": "Maria wickelte Jesus und legte ihn in eine Krippe, weil kein Raum in der Herberge war.",
+    "reference": "Lukas 2,7"
+  },
+  {
+    "id": "q032",
+    "category": "Überraschung",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Was erschuf Gott nach dem ersten Vers der Bibel?",
+    "options": [
+      "Himmel und Erde",
+      "Eine Arche",
+      "Den Tempel",
+      "Eine Stadt"
+    ],
+    "correct": 0,
+    "explanation": "Der Schöpfungsbericht beginnt mit Gott als Schöpfer von Himmel und Erde.",
+    "reference": "1. Mose 1,1"
+  },
+  {
+    "id": "q033",
+    "category": "Überraschung",
+    "difficulty": "Kenner",
+    "type": "multiple_choice",
+    "question": "Welcher Tag wird in den Zehn Geboten als Ruhetag genannt?",
+    "options": [
+      "Der fünfte Tag",
+      "Der siebte Tag",
+      "Der erste Tag",
+      "Der dritte Tag"
+    ],
+    "correct": 1,
+    "explanation": "Das Sabbatgebot unterscheidet sechs Arbeitstage und den siebten Tag als Ruhetag.",
+    "reference": "2. Mose 20,8–11"
+  },
+  {
+    "id": "q034",
+    "category": "Überraschung",
+    "difficulty": "Kenner",
+    "type": "multiple_choice",
+    "question": "Wer entdeckte das Kästchen mit Mose?",
+    "options": [
+      "Noomi",
+      "Die Königin von Saba",
+      "Die Tochter des Pharaos",
+      "Rut"
+    ],
+    "correct": 2,
+    "explanation": "Die Tochter des Pharaos sah das Kästchen im Schilf und ließ es holen.",
+    "reference": "2. Mose 2,5–6"
+  },
+  {
+    "id": "q035",
+    "category": "Überraschung",
+    "difficulty": "Experte",
+    "type": "multiple_choice",
+    "question": "In welcher Stadt kamen Rut und Noomi bei ihrer gemeinsamen Rückkehr an?",
+    "options": [
+      "Nach Ninive",
+      "Nach Damaskus",
+      "Nach Rom",
+      "Nach Bethlehem"
+    ],
+    "correct": 3,
+    "explanation": "Die beiden Frauen kamen am Anfang der Gerstenernte nach Bethlehem.",
+    "reference": "Rut 1,19–22"
+  },
+  {
+    "id": "q036",
+    "category": "Überraschung",
+    "difficulty": "Experte",
+    "type": "multiple_choice",
+    "question": "Wie oft umrundete das Volk Jericho am siebten Tag?",
+    "options": [
+      "Siebenmal",
+      "Einmal",
+      "Dreimal",
+      "Zwölfmal"
+    ],
+    "correct": 0,
+    "explanation": "Am siebten Tag zog das Volk siebenmal um die Stadt.",
+    "reference": "Josua 6,15"
+  },
+  {
+    "id": "q-mv9uz8o7-x7gsx",
+    "category": "Lebensfragen",
+    "difficulty": "Entdecker",
+    "type": "true_false",
+    "question": "Test",
+    "options": [
+      "Wahr",
+      "Falsch"
+    ],
+    "correct": 0,
+    "explanation": "Test",
+    "reference": "Test"
+  },
+  {
+    "id": "eigene-frage-001",
+    "category": "Bibelgeschichten",
+    "difficulty": "Kenner",
+    "type": "multiple_choice",
+    "question": "Welches Buch der Bibel zeigt, dass Leid nicht immer eine Strafe Gottes ist?",
+    "options": [
+      "1. Mose (Genesis)",
+      "Hiob",
+      "Sprüche",
+      "Prediger"
+    ],
+    "correct": 1,
+    "explanation": "Hiob leidet, obwohl er als aufrichtiger Mensch beschrieben wird.",
+    "reference": "Hiob 1,1–12; 42,7"
+  },
+  {
+    "id": "eigene-frage-002",
+    "category": "Bibelgeschichten",
+    "difficulty": "Kenner",
+    "type": "multiple_choice",
+    "question": "Was antwortet Gott auf Hiobs Fragen nach seinem Leid?",
+    "options": [
+      "Er zeigt Hiob, wie groß und wunderbar seine Schöpfung ist.",
+      "Er erklärt Hiob genau, warum er leiden musste.",
+      "Er beendet sofort alles Leid, ohne mit Hiob zu sprechen.",
+      "Er bestraft Hiob für seine Fragen."
+    ],
+    "correct": 0,
+    "explanation": "Gott zeigt Hiob die Größe seiner Schöpfung, ohne ihm alle Gründe für sein Leid zu erklären.",
+    "reference": "Hiob 38–41"
+  },
+  {
+    "id": "eigene-frage-003",
+    "category": "Jesus",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Was zeigt Jesus am Kreuz über Gott und das Leid?",
+    "options": [
+      "Gott ist den Menschen auch im Leid nahe.",
+      "Wer leidet, hat immer etwas falsch gemacht.",
+      "Gläubige Menschen werden nie krank.",
+      "Leid spielt im Leben keine Rolle."
+    ],
+    "correct": 0,
+    "explanation": "Jesus selbst hat gelitten. Christen glauben deshalb, dass Gott menschliches Leid kennt.",
+    "reference": "Markus 15,24–37; Hebräer 4,15"
+  },
+  {
+    "id": "eigene-frage-004",
+    "category": "Bibelgeschichten",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Was sagt die Bibel darüber, wer den Menschen geschaffen hat?",
+    "options": [
+      "Der Mensch ist selbst ein Gott.",
+      "Der Mensch braucht niemanden.",
+      "Gott hat den Menschen nach seinem Bild geschaffen.",
+      "Der Mensch hat keinen Schöpfer."
+    ],
+    "correct": 2,
+    "explanation": "Im ersten Schöpfungsbericht heißt es, dass Gott die Menschen nach seinem Bild geschaffen hat.",
+    "reference": "1. Mose 1,26–27"
+  },
+  {
+    "id": "eigene-frage-005",
+    "category": "Bibelgeschichten",
+    "difficulty": "Kenner",
+    "type": "multiple_choice",
+    "question": "Was sagt das Buch Prediger über das Leben?",
+    "options": [
+      "Man soll auf alle schönen Dinge verzichten.",
+      "Das Leben ist vergänglich, aber wir dürfen uns über Gottes Geschenke freuen.",
+      "Nur Reichtum macht glücklich.",
+      "Man kann alles im Leben verstehen und erklären."
+    ],
+    "correct": 1,
+    "explanation": "Prediger erinnert daran, dass vieles vergänglich ist und wir uns trotzdem an den guten Dingen des Lebens freuen dürfen.",
+    "reference": "Prediger 3,12–13; 9,7–10"
+  },
+  {
+    "id": "eigene-frage-006",
+    "category": "Jesus",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Was ist laut Jesus das wichtigste Gebot?",
+    "options": [
+      "Alle religiösen Regeln genau einhalten.",
+      "Möglichst allein leben.",
+      "Möglichst viel Geld verdienen.",
+      "Gott lieben und andere Menschen wie sich selbst lieben."
+    ],
+    "correct": 3,
+    "explanation": "Jesus nennt die Liebe zu Gott und zu unseren Mitmenschen als die wichtigsten Gebote.",
+    "reference": "Matthäus 22,37–40"
+  },
+  {
+    "id": "eigene-frage-007",
+    "category": "Bibelgeschichten",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Welche Aufgabe gibt Gott den Menschen im Garten Eden?",
+    "options": [
+      "Sich von der Natur fernhalten.",
+      "Den Garten bearbeiten und bewahren.",
+      "Nichts in der Natur verändern.",
+      "Die Natur ohne Rücksicht ausnutzen."
+    ],
+    "correct": 1,
+    "explanation": "Der Mensch soll den Garten Eden bebauen und bewahren.",
+    "reference": "1. Mose 2,15"
+  },
+  {
+    "id": "eigene-frage-008",
+    "category": "Bibelgeschichten",
+    "difficulty": "Kenner",
+    "type": "multiple_choice",
+    "question": "Was verändert sich, als Adam und Eva Gott ungehorsam werden?",
+    "options": [
+      "Sie können nicht mehr sprechen.",
+      "Ihre Beziehung zu Gott, zueinander und zur Schöpfung wird gestört.",
+      "Sie verlieren sofort ihr Gedächtnis.",
+      "Sie können nichts mehr bauen."
+    ],
+    "correct": 1,
+    "explanation": "Die Geschichte erzählt von Scham, Streit und der Trennung von Gott und dem Garten Eden.",
+    "reference": "1. Mose 3,7–24"
+  },
+  {
+    "id": "eigene-frage-009",
+    "category": "Lebensfragen",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Welche Hoffnung gibt die Bibel für die Zukunft?",
+    "options": [
+      "Christen haben schon heute keine Schmerzen mehr.",
+      "Nur berühmte Menschen leben weiter.",
+      "Gott wird eines Tages Leid und Tod beenden.",
+      "Das heutige Leid ist völlig unwichtig."
+    ],
+    "correct": 2,
+    "explanation": "Die Offenbarung beschreibt eine neue Welt, in der Leid und Tod nicht mehr sein werden.",
+    "reference": "Offenbarung 21,1–4"
+  },
+  {
+    "id": "eigene-frage-010",
+    "category": "Lebensfragen",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Was ist nach der Bibel besonders wichtig für ein sinnvolles Leben?",
+    "options": [
+      "Alles im Leben ist sinnlos.",
+      "Möglichst viel Macht bekommen.",
+      "Gott und andere Menschen lieben.",
+      "Nur religiöse Regeln befolgen."
+    ],
+    "correct": 2,
+    "explanation": "Jesus stellt die Liebe zu Gott und den Mitmenschen in den Mittelpunkt.",
+    "reference": "Matthäus 22,37–40"
+  },
+  {
+    "id": "eigene-frage-011",
+    "category": "Bibelgeschichten",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Warum ist jeder Mensch nach der Bibel wertvoll?",
+    "options": [
+      "Weil Gott jeden Menschen nach seinem Bild geschaffen hat.",
+      "Weil jeder Mensch immer alles richtig macht.",
+      "Weil jeder Mensch alle religiösen Regeln einhält.",
+      "Weil jeder Mensch reich oder erfolgreich sein kann."
+    ],
+    "correct": 0,
+    "explanation": "Der Wert eines Menschen hängt nicht von Leistung oder Reichtum ab. Die Bibel nennt den Menschen Gottes Ebenbild.",
+    "reference": "1. Mose 1,26–27"
+  },
+  {
+    "id": "eigene-frage-012",
+    "category": "Jesus",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Was sagt Jesus darüber, wie wir leben sollen?",
+    "options": [
+      "Gott und unsere Mitmenschen lieben.",
+      "Möglichst reich werden.",
+      "Nur auf religiöse Regeln achten.",
+      "Immer nur an uns selbst denken."
+    ],
+    "correct": 0,
+    "explanation": "Für Jesus stehen die Liebe zu Gott und die Nächstenliebe im Mittelpunkt.",
+    "reference": "Matthäus 22,37–40"
+  },
+  {
+    "id": "eigene-frage-013",
+    "category": "Lebensfragen",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Was dürfen wir laut der Bibel tun, wenn wir leiden oder zweifeln?",
+    "options": [
+      "Gott ehrlich sagen, wie es uns geht.",
+      "Unsere Gefühle immer verstecken.",
+      "Davon ausgehen, dass Gott uns bestraft.",
+      "So tun, als wäre alles gut."
+    ],
+    "correct": 0,
+    "explanation": "In den Psalmen und im Buch Hiob sprechen Menschen offen mit Gott über Angst, Leid und Zweifel.",
+    "reference": "Psalm 13; Hiob 7"
+  },
+  {
+    "id": "eigene-frage-014",
+    "category": "Lebensfragen",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Was verspricht Gott Menschen, die ihre Schuld ehrlich zugeben?",
+    "options": [
+      "Dass die Vergangenheit nie passiert ist.",
+      "Vergebung und einen Neuanfang.",
+      "Dass gute Taten automatisch alle Fehler ausgleichen.",
+      "Dass sie nie wieder Fehler machen."
+    ],
+    "correct": 1,
+    "explanation": "Im ersten Johannesbrief steht, dass Gott uns vergibt, wenn wir unsere Sünden bekennen.",
+    "reference": "1. Johannes 1,9"
+  },
+  {
+    "id": "eigene-frage-015",
+    "category": "Jesus",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Wie sollen wir laut Jesus andere Menschen behandeln?",
+    "options": [
+      "Wir sollen uns möglichst von allen fernhalten.",
+      "So, wie wir selbst behandelt werden möchten.",
+      "Wir sollen immer nur an unseren Vorteil denken.",
+      "Der Stärkere soll bestimmen."
+    ],
+    "correct": 1,
+    "explanation": "Diese Aussage Jesu ist als Goldene Regel bekannt.",
+    "reference": "Matthäus 7,12"
+  },
+  {
+    "id": "eigene-frage-016",
+    "category": "Lebensfragen",
+    "difficulty": "Entdecker",
+    "type": "multiple_choice",
+    "question": "Was verspricht die Bibel über Gottes neue Welt?",
+    "options": [
+      "Alle Menschen werden einfach vergessen.",
+      "Es wird keinen Tod, keine Tränen und kein Leid mehr geben.",
+      "Alle Menschen werden für immer allein sein.",
+      "Das Leben beginnt immer wieder von vorne."
+    ],
+    "correct": 1,
+    "explanation": "Die Offenbarung beschreibt Gottes neue Schöpfung ohne Tod, Trauer und Schmerz.",
+    "reference": "Offenbarung 21,4"
+  }
+]
