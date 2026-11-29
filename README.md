@@ -186,7 +186,7 @@ Im Browser die Verwaltung unter `/admin` öffnen und anmelden. Im Bereich
 16 Megapixel haben. Das Logo erscheint auf der Quiz- und Adminseite sowie
 im Browser-Tab. Eine bereits geöffnete Quizseite bei Bedarf neu laden.
 
-**Standardlogo wiederherstellen** setzt das mitgelieferte Gemeindelogo
+**Standardlogo wiederherstellen** setzt das neutrale Bibelquiz-Symbol
 wieder ein. Das eigene Logo bleibt als `logo.png` neben
 `questions.json` erhalten und kann beim Umzug mitkopiert werden.
 
@@ -293,6 +293,9 @@ Am Zielgerät Chromium mit `Strg+0` auf 100 % Browserzoom stellen und einmal all
 
 Die Farben orientieren sich am [öffentlichen Farbstylesheet der Gemeindewebsite](https://www.ev-gemeinde-boetzingen.de/build/color-schemes/ostsee-DfUrBqtM.css): Dunkelblau `#003B73`, Hellblau `#96ADCB`, Weiß `#FFFFFF`, warme helle Flächen `#F4F2EF` und `#D2CCBE` sowie Dunkelrot `#7C1212`. Die Palette liegt vollständig im lokalen CSS und im Glücksrad-JavaScript. Richtige Antworten behalten zur eindeutigen Rückmeldung ein zurückhaltendes Grün mit Häkchen; falsche Antworten verwenden Dunkelrot mit Kreuz.
 
-Das Original-Gemeindelogo aus der Website ist unter `static/images/gemeinde-logo.png` lokal gespeichert und wird im Kopfbereich der Spieleroberfläche und der Verwaltung proportional angezeigt. Es benötigt keine Internetverbindung.
+Standardmäßig zeigt das Quiz ein neutrales Buchsymbol. Jede Gemeinde kann
+über die Verwaltung ihr eigenes Logo hochladen. Es wird in der lokalen
+`logo.png` gespeichert und ist vom Git-Tracking und den Desktop-Builds
+ausgenommen.
 
 Das Glücksrad lässt sich direkt mit dem Finger anschieben: Es folgt der Bewegung und dreht nach dem Loslassen in derselben Richtung weiter. Ein kurzer Tipp startet keine Runde. Abgebrochene Gesten setzen das Rad zurück. Die Schaltfläche bleibt verfügbar; die Kategorie wird weiterhin zufällig gewählt.

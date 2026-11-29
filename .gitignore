@@ -6,6 +6,7 @@ config.json
 questions.json
 categories.json
 /logo.png
+/static/images/gemeinde-logo.png
 bibelquiz*
 dist/
 !/deployment/release-catalog/questions.json

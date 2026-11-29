@@ -167,7 +167,7 @@ def create_app(test_config=None):
             try:
                 return app.response_class(logo_path().read_bytes(), mimetype='image/png')
             except FileNotFoundError:
-                return app.send_static_file('images/gemeinde-logo.png')
+                return app.send_static_file('images/book-icon.png')
 
     @app.get('/api/csrf')
     def csrf_token():
@@ -423,4 +423,4 @@ if __name__ == '__main__':
                 threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
                 server.serve_forever()
         else:
-            create_app().run(host='0.0.0.0', port=5000, debug=False, threaded=True, use_reloader=False)
+            create_app().run(host='127.0.0.1', port=5000, debug=False, threaded=True, use_reloader=False)
