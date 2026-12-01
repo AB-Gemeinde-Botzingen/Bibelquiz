@@ -44,7 +44,7 @@ jobs:
       - name: Desktop-ZIP bauen
         run: python deployment/build-desktop.py
       - name: ZIP als Build-Artefakt hochladen
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.target }}
           path: dist/${{ matrix.archive }}
@@ -61,7 +61,7 @@ jobs:
       group: desktop-release-${{ github.ref }}
       cancel-in-progress: false
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: desktop-*
           path: release
