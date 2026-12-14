@@ -1,0 +1,12 @@
+---
+name: Compile Python
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  ruff:
+    uses: AB-Gemeinde-Botzingen/github-workflows/.github/workflows/python-compile.yaml@main
